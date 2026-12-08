@@ -9,8 +9,9 @@ import "./home-experience.css"
 // Update these when the status changes; elapsed time keeps running across visits.
 // Omit `city` when the activity already names the place (e.g. "going to Kyoto").
 const lastSeen: { activity: string; city?: string; at: string } = {
-  activity: "going to Kyoto",
-  at: "2026-11-07T04:24:08Z",
+  activity: "at Confluent",
+  city: "New Orleans",
+  at: "2026-12-08T15:24:27Z",
 }
 
 function timeSinceLastSeen(now: number) {
