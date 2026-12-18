@@ -8,10 +8,10 @@ import "./home-experience.css"
 
 // Update these when the status changes; elapsed time keeps running across visits.
 // Omit `city` when the activity already names the place (e.g. "going to Kyoto").
-const lastSeen: { activity: string; city?: string; at: string } = {
-  activity: "at Confluent",
-  city: "New Orleans",
-  at: "2026-12-08T15:24:27Z",
+// Omit `activity` for location-only status (e.g. "in San Jose, CA").
+const lastSeen: { activity?: string; city?: string; at: string } = {
+  city: "San Jose, CA",
+  at: "2026-12-18T06:55:12Z",
 }
 
 function timeSinceLastSeen(now: number) {
@@ -85,7 +85,7 @@ export function HomeExperience() {
             <h1 className="t-stagger-line t-stagger-line--1">Trung is a Product Designer at <a href="https://www.ibm.com/" target="_blank" rel="noopener noreferrer">IBM</a></h1>
             <p className="home-last-seen t-stagger-line t-stagger-line--2" data-ready={now != null ? "true" : "false"}>
               {now != null ? (
-                <>Last seen {lastSeen.activity}{lastSeen.city ? <> in {lastSeen.city}</> : null}, <time dateTime={lastSeen.at}>{timeSinceLastSeen(now)}</time></>
+                <>Last seen{lastSeen.activity ? <> {lastSeen.activity}</> : null}{lastSeen.city ? <> in {lastSeen.city}</> : null}, <time dateTime={lastSeen.at}>{timeSinceLastSeen(now)}</time></>
               ) : (
                 <time dateTime={lastSeen.at} />
               )}
