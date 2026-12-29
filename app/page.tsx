@@ -1,5 +1,5 @@
 import { HomeExperience } from "@/components/home-experience"
-import { LifelineShell } from "@/components/lifeline-shell"
+import { PageShell } from "@/components/page-shell"
 import type { Viewport } from "next"
 
 export const viewport: Viewport = {
@@ -11,8 +11,8 @@ export const viewport: Viewport = {
 
 export default async function Home() {
   return (
-    <LifelineShell>
+    <PageShell>
       <HomeExperience />
-    </LifelineShell>
+    </PageShell>
   )
 }

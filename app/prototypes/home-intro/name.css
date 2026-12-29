@@ -1,0 +1,21 @@
+/* Anchored to the soundboard: on its left, or above it while the menu is open. */
+.home-soundboard-reveal { anchor-name: --board; }
+.intro-name { position: absolute; z-index: 1; position-anchor: --board; margin: 0; color: #111; font-size: 20px; font-weight: 500; line-height: 1.3; white-space: nowrap; transition: opacity 250ms ease-out; }
+.intro-name span { display: block; color: #6b7280; }
+.intro-name-side { right: calc(anchor(left) + 48px); top: anchor(center); translate: 0 -50%; }
+.intro-name-top { left: anchor(left); bottom: calc(anchor(top) + 16px); opacity: 0; }
+/* Big screens keep the side name. Under 1440px the menu pushes it off the card, so it moves up top. */
+@media (max-width: 1439px) {
+  .sandwich[data-open="true"] .intro-name-side { opacity: 0; }
+  .sandwich[data-open="true"] .intro-name-top { opacity: 1; }
+}
+/* The keyboard guide opens where the side name sits. */
+body:has(.soundboard-keyboard-guide[data-open="true"]) .intro-name-side { opacity: 0; }
+/* Waits for the soundboard to build and settle. A filter, so the opacity rules above still win. */
+body:has([data-intro="outline"]) .intro-name { visibility: hidden; }
+body:has([data-intro="done"]) .intro-name { animation: name-in 400ms ease-out 650ms both; }
+@keyframes name-in { from { filter: opacity(0); } }
+/* No room beside the board. */
+@media (max-width: 959px) { .intro-name-side { clip-path: inset(50%); } .intro-name-top { opacity: 1; } }
+@media (max-width: 700px) { .intro-name { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { body .intro-name { transition: none; animation: none; } }

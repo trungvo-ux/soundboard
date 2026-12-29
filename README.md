@@ -1,6 +1,6 @@
 # Trung's Portfolio 2026
 
-Personal portfolio site for **Trung Vo**, product designer at [IBM](https://www.ibm.com/). The homepage opens with an interactive soundboard and a live “last seen” status line; the rest of the site covers selected work, about, inquiries, and a personal lifeline timeline.
+Personal portfolio site for **Trung Vo**, product designer at [IBM](https://www.ibm.com/). The homepage opens with an interactive soundboard and a live “last seen” status line; the rest of the site covers selected work, about and inquiries.
 
 ## Pages
 
@@ -10,10 +10,9 @@ Personal portfolio site for **Trung Vo**, product designer at [IBM](https://www.
 | `/works` | Selected product design work and case studies |
 | `/about` | About copy and interactive Mii |
 | `/email` | Inquiries / contact |
-| `/lifeline` | Personal timeline (Lifeline component) |
 | `/study/[slug]` | Individual case study pages |
 
-Primary nav: Home, Works, About, Inquiries. The lifeline lives at its own route with its own chrome.
+Primary nav: Home, Works, About, Inquiries.
 
 ## Tech stack
 
@@ -21,7 +20,7 @@ Primary nav: Home, Works, About, Inquiries. The lifeline lives at its own route 
 - TypeScript
 - Tailwind CSS v4
 - [three.js](https://threejs.org/) / React Three Fiber (about-page Mii and related 3D)
-- [next-themes](https://github.com/pacocoursey/next-themes) (lifeline theme switcher)
+- [next-themes](https://github.com/pacocoursey/next-themes) (theme switcher)
 - shadcn / Base UI primitives where used
 
 Package manager: **pnpm**.
@@ -84,4 +83,4 @@ Edit `city`, `activity`, and `at` whenever the status changes; the relative phra
 
 ## License
 
-This repository includes Lifeline and related demo code originally published under the [MIT License](./LICENSE) (Copyright © 2026 Evil Rabbit). Portfolio content and branding are Trung Vo’s.
+This repository includes code originally published under the [MIT License](./LICENSE) (Copyright © 2026 Evil Rabbit). Portfolio content and branding are Trung Vo’s.

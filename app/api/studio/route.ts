@@ -16,7 +16,7 @@ export async function GET() {
     return new NextResponse(null, { status: 404 })
   }
 
-  return NextResponse.json({ ...(await getStudyLibrary()), editable: isEditable })
+  return NextResponse.json({ ...(await getStudyLibrary({ fixtures: false })), editable: isEditable })
 }
 
 export async function POST(request: Request) {

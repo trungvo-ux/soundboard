@@ -1,0 +1,29 @@
+/* Figma "Portfolio" 4028:559: one 544px column, 24px between blocks.
+   It must fit one screen, so the spacing tightens with height; tall screens get the Figma values.
+   min-height (not height): a screen too short even then can still scroll to everything. */
+.about-proto { display: flex; width: min(100%, 592px); margin-inline: auto; min-height: 100dvh; flex-direction: column; align-items: flex-start; justify-content: center; --block: clamp(12px, 2.6dvh, 24px); --row: clamp(8px, 1.7dvh, 16px); gap: var(--block); padding: clamp(16px, 2dvh, 48px) 24px; color: #000; font-size: 16px; line-height: normal; letter-spacing: -0.02em; }
+.about-proto > * { animation: about-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.about-proto > :nth-child(2) { animation-delay: 40ms; }
+.about-proto > :nth-child(3) { animation-delay: 80ms; }
+.about-proto > :nth-child(4) { animation-delay: 120ms; }
+.about-proto > :nth-child(5) { animation-delay: 160ms; }
+@keyframes about-in { from { opacity: 0; transform: translateY(12px); } }
+.about-photo { width: clamp(48px, 8.7dvh, 82px); height: auto; flex-shrink: 0; aspect-ratio: 1; border-radius: 999px; object-fit: cover; }
+.about-proto h1 { margin: 0; font-size: 20px; font-weight: 500; }
+.about-proto h1 span { display: block; color: #8f8f8f; }
+.about-proto section { display: flex; align-self: stretch; flex-direction: column; gap: var(--row); }
+.about-proto section ~ section { padding-top: var(--block); border-top: 1px solid #c9c9c9; }
+.about-proto h2 { margin: 0; font-size: 16px; font-weight: 500; }
+.about-copy { display: flex; flex-direction: column; gap: var(--row); color: #8f8f8f; }
+.about-proto p { margin: 0; }
+.about-proto ul { display: flex; flex-direction: column; gap: var(--row); margin: 0; padding: 0; list-style: none; }
+.about-proto li { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 500; }
+.about-proto small { display: block; margin-top: clamp(2px, 1dvh, 8px); font-size: 16px; }
+.about-proto small, .about-proto li > span + span { color: #8f8f8f; font-weight: 400; }
+.about-proto li > span + span { flex: none; }
+@media (prefers-reduced-motion: reduce) { .about-proto > * { animation: none; } }
+/* Small phones: spacing alone isn't enough, so the type steps down too. */
+@media (max-width: 700px) and (max-height: 700px) {
+  .about-proto, .about-proto h2, .about-proto small { font-size: 14px; }
+  .about-proto h1 { font-size: 18px; }
+}

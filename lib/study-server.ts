@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import type { ExplorationItem, Study, StudyLibrary } from "./study"
+import { fixtureLibrary, UI_DATASETS, type UiDataset } from "./study-fixtures"
 
 /**
  * Filesystem access for the study content, kept apart from lib/study.ts
@@ -9,13 +10,23 @@ import type { ExplorationItem, Study, StudyLibrary } from "./study"
  */
 export const STUDIES_PATH = path.join(process.cwd(), "content", "studies.json")
 
-export async function getStudyLibrary(): Promise<StudyLibrary> {
+export async function getStudyLibrary({ fixtures = true }: { fixtures?: boolean } = {}): Promise<StudyLibrary> {
   const raw = await readFile(STUDIES_PATH, "utf8")
   const library = JSON.parse(raw) as Partial<StudyLibrary>
-  return {
+  const demo = {
     studies: library.studies ?? [],
     exploration: library.exploration ?? [],
   }
+  // Dev-only break-ui switch: the DevDataToggle sets this cookie.
+  if (!fixtures || process.env.NODE_ENV !== "development") return demo
+  let dataset: UiDataset | undefined
+  try {
+    const { cookies } = await import("next/headers")
+    dataset = (await cookies()).get("ui-data")?.value as UiDataset | undefined
+  } catch {
+    return demo // No request scope (generateStaticParams, build).
+  }
+  return dataset && UI_DATASETS.includes(dataset) ? fixtureLibrary(dataset, demo) : demo
 }
 
 export async function getStudies(): Promise<Study[]> {

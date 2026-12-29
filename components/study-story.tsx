@@ -13,7 +13,9 @@ export function getFrames(study: Study): Frame[] {
   const frames: Frame[] = []
   for (const node of study.nodes) {
     if (node.type === "image") frames.push({ id: node.id, image: node, copy: [] })
-    else if (frames.length) frames[frames.length - 1].copy.push(node)
+    // Text before any image still needs a frame, or it never renders.
+    else if (!frames.length) frames.push({ id: node.id, image: { id: `${node.id}-plate`, type: "image" }, copy: [node] })
+    else frames[frames.length - 1].copy.push(node)
   }
   return frames
 }
@@ -23,14 +25,20 @@ export function getFrames(study: Study): Frame[] {
 const STEP = 0.45
 
 export function getSlides(frames: Frame[]) {
-  const visible = frames.filter((frame, index) => index === 0 || frame.image.src || frame.image.srcB)
+  // An image-less frame stays when it carries copy; dropping it would drop the text too.
+  const visible = frames.filter((frame, index) => index === 0 || frame.image.src || frame.image.srcB || frame.copy.length)
   return visible.length === 1 && visible[0].copy.length === 0 ? [] : visible
 }
 
-function Photo({ image, priority = false }: { image: StudyImageNode; priority?: boolean }) {
-  return <div className={`study-photo${image.columns === 2 ? " study-photo--pair" : ""}`}>
-    {image.src ? <Image src={image.src} alt={image.alt ?? ""} fill sizes="(max-width: 1100px) calc(100vw - 48px), 640px" priority={priority} unoptimized /> : null}
-    {image.columns === 2 && image.srcB ? <Image src={image.srcB} alt={image.alt ?? ""} fill sizes="(max-width: 1100px) calc((100vw - 48px) / 2), 320px" unoptimized /> : null}
+function Photo({ image, priority = false, eager = false }: { image: StudyImageNode; priority?: boolean; eager?: boolean }) {
+  // A missing file falls back to the gray plate instead of the browser's broken-image icon.
+  const [failed, setFailed] = useState<string[]>([])
+  const src = image.src && !failed.includes(image.src) ? image.src : ""
+  const srcB = image.columns === 2 && image.srcB && !failed.includes(image.srcB) ? image.srcB : ""
+  const pair = Boolean(src && srcB)
+  return <div className={`study-photo${pair ? " study-photo--pair" : ""}`}>
+    {src || srcB ? <Image src={src || srcB} alt={image.alt ?? ""} fill sizes="(max-width: 1100px) calc(100vw - 48px), 640px" priority={priority} loading={eager ? "eager" : undefined} unoptimized onError={() => setFailed((list) => [...list, src || srcB])} /> : null}
+    {pair ? <Image src={srcB} alt={image.alt ?? ""} fill sizes="(max-width: 1100px) calc((100vw - 48px) / 2), 320px" loading={eager ? "eager" : undefined} unoptimized onError={() => setFailed((list) => [...list, srcB])} /> : null}
   </div>
 }
 
@@ -98,6 +106,8 @@ export function StudyStory({ study }: { study: Study }) {
   const [expanded, setExpanded] = useState(false)
   const [embedState, setEmbedState] = useState<"idle" | "loading" | "ready">("idle")
   const [activeStep, setActiveStep] = useState(0)
+  // Which image the reel shows full size: the cover (and the copy-only first slide) use the first image.
+  const activeFrame = activeStep === 0 ? 0 : Math.max(0, frames.indexOf(slides[activeStep - 1]))
   // Phones: which card is flipped to show its story.
   const [openCard, setOpenCard] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
@@ -156,7 +166,7 @@ export function StudyStory({ study }: { study: Study }) {
         <div className="study-step-left">
           {coverInfo()}
         </div>
-        <div className="study-step-right"><div className="study-visual" data-study-cover-image role={slides.length ? "button" : undefined} tabIndex={slides.length ? 0 : undefined} aria-label={slides.length ? `Read the ${productName} story` : undefined} onClick={slides.length ? openStory : undefined} onKeyDown={slides.length ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openStory() } } : undefined}>{frames[0] ? <Photo image={frames[0].image} priority /> : null}</div></div>
+        <div className="study-step-right"><div className="study-visual" role={slides.length ? "button" : undefined} tabIndex={slides.length ? 0 : undefined} aria-label={slides.length ? `Read the ${productName} story` : undefined} onClick={slides.length ? openStory : undefined} onKeyDown={slides.length ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openStory() } } : undefined}>{frames[0] ? <Photo image={frames[0].image} priority /> : null}</div></div>
       </section>
       {slides.map((frame, index) => <section className={`study-step study-step--detail${index === 0 ? " study-step--first-detail" : ""}`} style={{ zIndex: index + 1 }} data-active={activeStep === index + 1} data-past={activeStep > index + 1} aria-hidden={activeStep !== index + 1} inert={activeStep !== index + 1} key={frame.id}>
         <div className="study-step-left">
@@ -173,6 +183,20 @@ export function StudyStory({ study }: { study: Study }) {
           <div className="study-visual"><Photo image={frame.image} /></div>
         </div> : null}
       </section>)}
+      {/* Desktop right panel: a continuous column of images that glides so the current slide's image is centred. */}
+      <div className="study-reel-layer" aria-hidden="true">
+        <span />
+        <div className="study-reel-col"><div className="study-reel" style={{ "--active": activeFrame } as React.CSSProperties}>
+          {frames.map((frame, index) => {
+            const distance = index - activeFrame
+            const step = index === 0 ? 0 : slides.indexOf(frame) + 1
+            return <button type="button" tabIndex={-1} className="study-reel-card" data-active={distance === 0} data-study-cover-image={index === 0 ? true : undefined} key={frame.id}
+              onClick={() => distance === 0 ? (activeStep === 0 && slides.length ? openStory() : undefined) : scrollTo({ top: innerHeight * STEP * step, behavior: "smooth" })}>
+              <Photo image={frame.image} priority={index === 0} eager />
+            </button>
+          })}
+        </div></div>
+      </div>
     </div>
     {/* Phones (≤760px): one free-scrolling page of cards, like gabrielbeaugonin.com/project/lightship.
         Tapping a card shows the story behind it; back and link stay pinned at the bottom. */}
