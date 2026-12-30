@@ -11,14 +11,15 @@ export function Trace() {
     const ns = "http://www.w3.org/2000/svg"
     const svg = document.createElementNS(ns, "svg")
     svg.setAttribute("class", "intro-trace")
+    let count = 0
+    // Reuses the shapes on a resize, so lines move into place without starting their animation over.
     const rect = (x: number, y: number, width: number, height: number, rx: number, delay: number) => {
-      const shape = document.createElementNS(ns, "rect")
+      const shape = svg.children[count++] ?? svg.appendChild(document.createElementNS(ns, "rect"))
       Object.entries({ x, y, width, height, rx, pathLength: 1 }).forEach(([k, v]) => shape.setAttribute(k, String(v)))
-      shape.style.animationDelay = `${delay}ms`
-      svg.append(shape)
+      ;(shape as SVGRectElement).style.animationDelay = `${delay}ms`
     }
     const draw = () => {
-      svg.replaceChildren()
+      count = 0
       const grid = blueprint.firstElementChild as HTMLElement
       rect(0.5, 0.5, blueprint.offsetWidth - 1, blueprint.offsetHeight - 1, 14, 0)
       rect(grid.offsetLeft, grid.offsetTop, grid.offsetWidth, grid.offsetHeight, 5, 80)

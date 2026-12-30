@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { skipIntro } from "./played"
 import "./sandwich.css"
 
 const PHONES = "(max-width: 700px), (orientation: portrait) and (max-width: 1024px), (orientation: landscape) and (max-height: 520px)" // dropdown menu; keep in step with sandwich.css
@@ -50,6 +51,9 @@ export function Sandwich({ children }: { children: ReactNode }) {
     const wait = window.matchMedia(`${PHONES}, (prefers-reduced-motion: reduce)`).matches ? 0 : 450
     push.current = window.setTimeout(() => router.push(href), wait)
   }
+
+  // Landed on another page first: Home fades in instead of playing the intro.
+  useEffect(() => { if (pathname !== "/") skipIntro() }, [pathname])
 
   // Hold the menu a beat on the new page (not on phones), then ease it away.
   useEffect(() => {
