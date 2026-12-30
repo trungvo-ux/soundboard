@@ -17,7 +17,7 @@ export async function getStudyLibrary({ fixtures = true }: { fixtures?: boolean 
     studies: library.studies ?? [],
     exploration: library.exploration ?? [],
   }
-  // Dev-only break-ui switch: the DevDataToggle sets this cookie.
+  // Dev-only break-ui switch: the "ui-data" cookie picks a fixture dataset.
   if (!fixtures || process.env.NODE_ENV !== "development") return demo
   let dataset: UiDataset | undefined
   try {

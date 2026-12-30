@@ -44,7 +44,7 @@ function nextExplorationId(items: ExplorationItem[]) {
   return `e${index}`
 }
 
-/** Mini slides mirroring /study: a cover, then one slide per image with the copy that follows it. */
+/** Mini slides of a study: a cover, then one slide per image with the copy that follows it. */
 function StackPreview({ study }: { study: Study }) {
   const frames = getFrames(study)
   const name = study.client || study.product || "Untitled"
@@ -107,13 +107,6 @@ function StackPreview({ study }: { study: Study }) {
           )
         })}
       </div>
-
-      <a
-        href={`/study/${study.slug}`}
-        className="mt-3 block text-[12px] underline underline-offset-2"
-      >
-        Open /study/{study.slug}
-      </a>
     </div>
   )
 }
@@ -878,7 +871,7 @@ export default function Studio() {
                         </label>
                       </div>
                       <label className="flex flex-col gap-1"><span className="text-[12px] text-gray-600 dark:text-zinc-400">{node.action.kind === "copy" ? "Text or URL to copy (empty copies this page)" : "Page path or https:// URL"}</span>
-                        <input className={FIELD} placeholder={node.action.kind === "copy" ? "Current page URL" : "/study/another-project"} value={node.action.value} onChange={(event) => updateAction(node.id, node.action!, { value: event.target.value })} />
+                        <input className={FIELD} placeholder={node.action.kind === "copy" ? "Current page URL" : "/works"} value={node.action.value} onChange={(event) => updateAction(node.id, node.action!, { value: event.target.value })} />
                       </label>
                       <div className="grid gap-2 sm:grid-cols-2">
                         <div className="flex flex-col gap-1"><span className="text-[12px] text-gray-600 dark:text-zinc-400">Background color</span>

@@ -20,7 +20,7 @@ const SECTIONS = [
     title: "Recognition",
     rows: [
       { name: "Techcrunch", note: "Featured Pillarbiome", when: "2025", href: "https://techcrunch.com/2025/12/28/the-33-top-health-and-wellness-startups-from-disrupt-startup-battlefield/" },
-      { name: "Amazon Music", note: "Awarded for best visuals", when: "2025" },
+      { name: "Amazon Music", note: "Awarded for best visuals", when: "2025", href: "https://begin.berkeley.edu/event/designberkeley-designathon" },
     ],
   },
 ]

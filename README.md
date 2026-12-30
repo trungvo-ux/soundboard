@@ -10,7 +10,6 @@ Personal portfolio site for **Trung Vo**, product designer at [IBM](https://www.
 | `/works` | Selected product design work and case studies |
 | `/about` | About copy and interactive Mii |
 | `/email` | Inquiries / contact |
-| `/study/[slug]` | Individual case study pages |
 
 Primary nav: Home, Works, About, Inquiries.
 
