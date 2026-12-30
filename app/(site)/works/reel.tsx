@@ -8,9 +8,8 @@ import { drag } from "./drag"
 type Section = { title: string; copy: string[]; images: { src: string; alt: string }[] }
 
 // Pictures that have a recording; its first frame stands in until it plays.
-const VIDEOS: Record<string, { video: string; still: string }> = { "/uploads/gpu-acceleration-muxehcj8.jpg": { video: "/videos/gpu-acceleration.mp4", still: "/videos/gpu-acceleration-still.jpg" } }
+const VIDEOS: Record<string, { video: string; still: string }> = { "/uploads/gpu-acceleration-muxehcj8.jpg": { video: "/videos/gpu-acceleration.mp4", still: "/videos/gpu-acceleration-still.jpg" }, "/uploads/agents-muxbn6ut.png": { video: "/videos/linkedin-video.mp4", still: "/videos/linkedin-video-still.jpg" } }
 const COPIES = 5 // enough that even a one-picture study can loop
-const LEAD = 0.376 // where a picture starts, as a share of the screen height (369 of 982 in the frame)
 
 // Studies run picture, then its write-up. A text block closes the section its pictures opened.
 function toSections(nodes: StudyNode[]) {
@@ -53,8 +52,10 @@ export function Reel({ nodes }: { nodes: StudyNode[] }) {
     const observer = new ResizeObserver(() => {
       if (!span()) return
       if (!ready) {
-        // As framed: the first picture starts a little above the middle, the previous one peeking above.
-        panel.scrollTop = span() * 2 + block(0).offsetTop - panel.clientHeight * LEAD
+        // Open with the video dead centre (it is what the Works cover plays), else the first picture.
+        const first = list.querySelector("video")?.closest("figure") ?? list.querySelector("figure")!
+        const top = first.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop
+        panel.scrollTop = span() * 2 + top - (panel.clientHeight - first.offsetHeight) / 2
         ready = true
       }
       scroll()
@@ -105,8 +106,9 @@ export function Reel({ nodes }: { nodes: StudyNode[] }) {
                     ) : (
                       <Image src={image.src} alt={copy === 2 ? image.alt : ""} width={1600} height={900} sizes="(max-width: 760px) 100vw, 1100px" loading="eager" />
                     )}
-                    {shown ? (
-                      <div className="case-story">
+                    {section.copy.length ? (
+                      // Stays mounted so it can fade out as well as in.
+                      <div className="case-story" data-open={shown || undefined}>
                         <div>
                           {section.title ? <h3>{section.title}</h3> : null}
                           {section.copy.map((text) => <p key={text}>{text}</p>)}
@@ -115,7 +117,7 @@ export function Reel({ nodes }: { nodes: StudyNode[] }) {
                     ) : null}
                     {section.copy.length ? (
                       <button type="button" className="case-more" tabIndex={copy === 2 ? 0 : -1} aria-expanded={shown} aria-label={shown ? `Close: ${title}` : `Read more: ${title}`} onClick={() => setOpen(shown ? null : image.src)}>
-                        {shown ? "Close" : "Read more"}
+                        <span key={String(shown)}>{shown ? "Close" : "Read more"}</span>
                       </button>
                     ) : null}
                   </figure>

@@ -34,7 +34,9 @@
 .case-reel, .case-reel section { display: grid; gap: clamp(16px, 3.6vw, 54px); }
 .case-shot { position: relative; margin: 0; overflow: hidden; border-radius: 16px; background: #d9d9d9; }
 .case-shot :is(img, video) { display: block; width: 100%; height: 50dvh; object-fit: cover; }
-.case-story { position: absolute; inset: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 24px 24px 72px; background: #f4f4f5; scrollbar-width: none; animation: text-in var(--duration-fast) var(--ease-smooth-out) both; }
+.case-story { position: absolute; inset: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 24px 24px 72px; background: #f4f4f5; scrollbar-width: none; opacity: 0; visibility: hidden; filter: blur(var(--blur-large)); translate: 0 var(--distance-micro); transition: opacity var(--duration-fast) var(--ease-smooth-out), filter var(--duration-fast) var(--ease-smooth-out), translate var(--duration-fast) var(--ease-smooth-out), visibility var(--duration-fast); }
+.case-story[data-open] { opacity: 1; visibility: visible; filter: none; translate: none; }
+.case-more span { animation: text-in var(--duration-fast) var(--ease-smooth-out) both; }
 .case-story > div { max-width: 640px; margin: auto; }
 .case-story h3 { margin: 0 0 8px; font-size: 16px; font-weight: 500; }
 .case-story p { margin: 0; color: #4b5563; font-size: 16px; line-height: 1.45; white-space: pre-line; }
@@ -124,7 +126,7 @@
   .case[data-closing]::after { animation: none; opacity: 0; }
   .case-title, .case-close, .case-island { z-index: 2; }
 }
-@media (prefers-reduced-motion: reduce) { .work-dots, .work-dots::after, .work li, .work[data-carousel] li:nth-child(n + 2), .work[data-carousel] li:first-child, .work[data-carousel] .work-caption, .work-card, .work-card img, .work-tags span, .work-caption, .case[open] .case-content > *, .case[open] .case-close, .case[open] .case-island, .case[data-paged] .case-content > :nth-child(n), .case[open] .case-title, .case[open]::after, .case-story { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .work-dots, .work-dots::after, .work li, .work[data-carousel] li:nth-child(n + 2), .work[data-carousel] li:first-child, .work[data-carousel] .work-caption, .work-card, .work-card img, .work-tags span, .work-caption, .case[open] .case-content > *, .case[open] .case-close, .case[open] .case-island, .case[data-paged] .case-content > :nth-child(n), .case[open] .case-title, .case[open]::after, .case-story, .case-more span { transition: none !important; animation: none !important; } }
 .case-close svg { transition: rotate var(--duration-fast) var(--ease-smooth-out); }
 .case-close:active { transform: scale(0.96); }
 @media (prefers-reduced-motion: reduce) { .case-close svg { transition: none; } }

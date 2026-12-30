@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation"
 import "./sandwich.css"
 
 const PHONES = "(max-width: 700px), (orientation: portrait) and (max-width: 1024px), (orientation: landscape) and (max-height: 520px)" // dropdown menu; keep in step with sandwich.css
-const links = [["Home", "/"], ["Works", "/works"], ["Playground", "/playground"], ["About", "/about"], ["Inquiries", "/email"]]
+const links = [["Home", "/"], ["Works", "/works"], ["Playground", "/playground"], ["About", "/about"]]
 // The dot swings out past the longest label and settles, so it never crosses the pages in between.
 function hop(dot: HTMLElement, menu: HTMLElement, from: { x: number; y: number }, to: { x: number; y: number }) {
   const edge = Math.max(...Array.from(menu.querySelectorAll<HTMLElement>(":scope > a"), (a) => a.offsetLeft + a.offsetWidth))
@@ -64,7 +64,7 @@ export function Sandwich({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const place = () => {
-      const link = menu.current?.querySelector<HTMLElement>(`a[href="${current}"]`)
+      const link = menu.current?.querySelector<HTMLElement>(`:scope > a[href="${current}"]`)
       if (!dot.current) return
       dot.current.hidden = !link
       // Same stagger step as its link, so the two arrive together.
@@ -120,7 +120,10 @@ export function Sandwich({ children }: { children: ReactNode }) {
         {open ? <button type="button" className="sandwich-scrim" tabIndex={-1} aria-hidden="true" onClick={close} /> : null}
       </div>
       <nav ref={menu} id="sandwich-menu" className="sandwich-menu" aria-label="Primary navigation" inert={!open}>
-        {links.map(([label, href], index) => (
+        {links.map(([label, href], index) => href === "/playground" ? (
+          // Not ready yet: a link without an href, so it keeps the menu's look and stagger but goes nowhere.
+          <a key={href} role="link" aria-disabled="true" style={{ "--i": index } as React.CSSProperties}>{label}<span className="sandwich-badge">Coming soon</span></a>
+        ) : (
           <Link key={href} href={href} onClick={(event) => go(event, href)} aria-current={href === current ? "page" : undefined} style={{ "--i": index } as React.CSSProperties}>{label}</Link>
         ))}
         <span ref={dot} className="sandwich-dot" aria-hidden="true" />
