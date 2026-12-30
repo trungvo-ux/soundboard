@@ -47,7 +47,7 @@
 .case-title { position: fixed; top: calc(37px + env(safe-area-inset-top, 0px)); left: 24px; max-width: calc((100vw - min(990px, 65vw)) / 2 - 36px); }
 .case-title h2 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.15; }
 .case-island { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 1; display: flex; gap: 8px; }
-.case-island button { display: grid; flex: 0 0 52px; height: 52px; place-items: center; border: 0; border-radius: 999px; background: #f3f4f6; color: #111; cursor: pointer; }
+.case-island button { display: grid; flex: none; width: 52px; height: 52px; place-items: center; border: 0; border-radius: 999px; background: #f3f4f6; color: #111; cursor: pointer; }
 .case-island button:active { transform: scale(0.96); }
 .case-island button[aria-disabled="true"] { color: #b4b8bf; cursor: default; transform: none; }
 .case-island button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
