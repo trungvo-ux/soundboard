@@ -1,8 +1,11 @@
+import type { Metadata } from "next"
 import Image from "next/image"
 import { Entries } from "./entries"
 import { PullPhoto } from "./photo"
 import { Shambles } from "./shambles"
 import "./about.css"
+
+export const metadata: Metadata = { title: "About — Trung Vo" }
 
 const SECTIONS = [
   {

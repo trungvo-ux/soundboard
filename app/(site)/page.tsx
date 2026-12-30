@@ -1,9 +1,6 @@
-import type { Metadata } from "next"
 import { HomeExperience } from "@/components/home-experience"
 import { NameFlight } from "./name-flight"
 import "./name.css"
-
-export const metadata: Metadata = { title: "Prototype: home intro", robots: { index: false } }
 
 export default function Page() {
   return (

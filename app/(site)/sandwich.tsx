@@ -5,9 +5,8 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import "./sandwich.css"
 
-const base = "/prototypes/home-intro"
 const PHONES = "(max-width: 700px), (orientation: portrait) and (max-width: 1024px), (orientation: landscape) and (max-height: 520px)" // dropdown menu; keep in step with sandwich.css
-const links = [["Home", base], ["Works", `${base}/works`], ["Playground", `${base}/playground`], ["About", `${base}/about`], ["Inquiries", `${base}/email`]]
+const links = [["Home", "/"], ["Works", "/works"], ["Playground", "/playground"], ["About", "/about"], ["Inquiries", "/email"]]
 // The dot swings out past the longest label and settles, so it never crosses the pages in between.
 function hop(dot: HTMLElement, menu: HTMLElement, from: { x: number; y: number }, to: { x: number; y: number }) {
   const edge = Math.max(...Array.from(menu.querySelectorAll<HTMLElement>(":scope > a"), (a) => a.offsetLeft + a.offsetWidth))
@@ -127,7 +126,7 @@ export function Sandwich({ children }: { children: ReactNode }) {
         <span ref={dot} className="sandwich-dot" aria-hidden="true" />
         <div className="sandwich-footer">
           <a href="https://www.linkedin.com/in/trung--vo" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <Link href={`${base}/email`} onClick={(event) => go(event, `${base}/email`)}>Email</Link>
+          <Link href="/email" onClick={(event) => go(event, "/email")}>Email</Link>
           <a href="https://x.com/trungvo23" target="_blank" rel="noopener noreferrer">X</a>
         </div>
       </nav>
