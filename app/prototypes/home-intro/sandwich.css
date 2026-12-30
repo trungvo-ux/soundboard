@@ -95,3 +95,8 @@
 .sandwich .sandwich-dot { transition-duration: 500ms, 600ms; }
 .sandwich[data-open="true"] .sandwich-dot { transition-delay: calc(180ms + var(--i, 0) * 60ms), calc(180ms + var(--i, 0) * 60ms); }
 @media (prefers-reduced-motion: reduce) { .sandwich-menu a, .sandwich-footer::before, .sandwich .sandwich-dot { transition: none !important; } }
+/* Email on short landscape: the card shrinks to the height so it all fits without scrolling. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .sandwich-content .email-page { padding-block: 48px; }
+  .sandwich-content .email-card-stage { width: min(100%, 572px, (100dvh - 96px) * 572 / 346); }
+}

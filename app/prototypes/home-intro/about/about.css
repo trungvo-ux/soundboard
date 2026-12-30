@@ -9,19 +9,60 @@
 .about-proto > :nth-child(5) { animation-delay: 160ms; }
 @keyframes about-in { from { opacity: 0; transform: translateY(12px); } }
 .about-photo { width: clamp(48px, 8.7dvh, 82px); height: auto; flex-shrink: 0; aspect-ratio: 1; border-radius: 999px; object-fit: cover; }
+/* The wrapper takes the entrance animation, leaving the photo's transform free for pulling.
+   A bare transform resting state, so release springs past it a little, like something elastic. */
+.about-pull { position: relative; z-index: 1; display: flex; flex-shrink: 0; }
+.about-pull img { cursor: grab; touch-action: none; user-select: none; -webkit-touch-callout: none; transition: transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.about-pull img[data-held="true"] { cursor: grabbing; transition: transform 90ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .about-pull img { transition: none; } }
 .about-proto h1 { margin: 0; font-size: 20px; font-weight: 500; }
 .about-proto h1 span { display: block; color: #8f8f8f; }
 .about-proto section { display: flex; align-self: stretch; flex-direction: column; gap: var(--row); }
-.about-proto section ~ section { padding-top: var(--block); border-top: 1px solid #c9c9c9; }
+.about-proto section ~ section, .about-entries { padding-top: var(--block); border-top: 1px solid #c9c9c9; }
+.about-entries { display: flex; align-self: stretch; flex-direction: column; gap: var(--block); }
 .about-proto h2 { margin: 0; font-size: 16px; font-weight: 500; }
 .about-copy { display: flex; flex-direction: column; gap: var(--row); color: #8f8f8f; }
 .about-proto p { margin: 0; }
 .about-proto ul { display: flex; flex-direction: column; gap: var(--row); margin: 0; padding: 0; list-style: none; }
-.about-proto li { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 500; }
+.about-proto li { font-weight: 500; }
+.about-proto li > * { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: inherit; text-decoration: none; }
+.about-proto li > a:focus-visible, .about-ibm:focus-visible { outline: 2px solid #0f62fe; outline-offset: 4px; border-radius: 4px; }
+/* IBM in the bio: blue, and its logo lifts out of the word on hover, focus or tap. */
+.about-ibm { position: relative; color: #0f62fe; font-weight: 500; cursor: default; }
+.about-ibm > span { position: absolute; z-index: 1; bottom: calc(100% + 8px); left: 0; width: 160px; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px; background: #000; opacity: 0; pointer-events: none; transform: translateY(8px) scale(0.96); transform-origin: bottom left; transition: opacity 150ms ease-out, transform 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+.about-ibm img { object-fit: cover; }
+.about-ibm:hover > span, .about-ibm:focus-visible > span { opacity: 1; transform: none; }
+@media (hover: none) { .about-ibm:focus > span { opacity: 1; transform: none; } .about-ibm::after { content: ""; position: absolute; inset: -12px -8px; } }
 .about-proto small { display: block; margin-top: clamp(2px, 1dvh, 8px); font-size: 16px; }
-.about-proto small, .about-proto li > span + span { color: #8f8f8f; font-weight: 400; }
-.about-proto li > span + span { flex: none; }
-@media (prefers-reduced-motion: reduce) { .about-proto > * { animation: none; } }
+.about-proto small, .about-proto li > * > span + span { color: #8f8f8f; font-weight: 400; }
+.about-proto li > * > span + span { flex: none; }
+/* Hover: a shared highlight behind the rows, and each letter of the name rolls over to its twin. */
+.about-proto { position: relative; isolation: isolate; }
+.about-proto > .about-highlight { position: absolute; z-index: -1; top: 0; right: 12px; left: 12px; margin-top: -6px; padding-block: 6px; box-sizing: content-box; border-radius: 12px; background: #f3f4f6; opacity: 0; pointer-events: none; animation: none; transition: opacity 150ms ease-out; }
+.about-proto > .about-highlight[data-on="true"] { opacity: 1; }
+.about-proto > .about-highlight[data-glide="true"] { transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), height 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease-out; }
+.about-roll { display: flex; height: 1.25em; overflow: hidden; line-height: 1.25em; white-space: pre; }
+.about-roll > span { text-shadow: 0 1.25em currentColor; transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1); }
+.about-proto li[data-active="true"] .about-roll > span { transform: translateY(-1.25em); }
+@media (prefers-reduced-motion: reduce) { .about-proto > * { animation: none; } .about-ibm > span { transform: none; transition: none; } .about-proto > .about-highlight[data-glide="true"], .about-roll > span { transition: none; } .about-proto li[data-active="true"] .about-roll > span { transform: none; } }
+/* Shambles: fixed, so it never pushes the page into scrolling. Top middle, or bottom middle where there is room under the page. */
+.about-proto > .about-shambles { position: fixed; z-index: 3; top: 20px; right: 0; left: 0; width: max-content; min-height: 44px; margin-inline: auto; padding-inline: 20px; border: 0; border-radius: 999px; background: transparent; color: #6b7280; font: inherit; font-weight: 500; cursor: pointer; transition: background-color 150ms ease-out; }
+/* White while broken, so the pile runs under the label, not through it. */
+.about-proto[data-shambles] > .about-shambles { background: #fff; }
+.about-proto > .about-shambles:hover { background: #f3f4f6; }
+.about-proto > .about-shambles:focus-visible { outline: 2px solid #0f62fe; outline-offset: 3px; }
+@media (min-width: 701px) and (min-height: 940px) { .about-proto > .about-shambles { top: auto; bottom: 20px; } }
+/* Short screens can scroll: the button scrolls away with the page instead of sitting on the text. */
+@media (max-height: 700px) { .about-proto > .about-shambles { position: absolute; } }
+.about-proto :is(.about-pull, h1, section) { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.about-proto [data-loose] { transition: none; position: relative; z-index: 1; border-radius: 8px; background: #fff; outline: 1px solid #e5e7eb; outline-offset: 8px; box-shadow: 0 0 0 8px #fff; cursor: grab; touch-action: none; user-select: none; }
+.about-proto [data-loose] > * { pointer-events: none; }
+.about-proto [data-held] { z-index: 2; cursor: grabbing; box-shadow: 0 0 0 8px #fff, 0 18px 32px rgb(0 0 0 / 0.14); transition: none; }
+.about-proto[data-shambles] .about-entries, .about-proto[data-shambles] section { border-color: transparent; }
+/* A loose section drops its divider spacing, so its box hugs the content. The margin keeps everything else where it was. */
+.about-proto[data-shambles] section ~ section { margin-top: calc(var(--block) + 1px); padding-top: 0; border-top-width: 0; }
+.about-proto > .about-slot { position: absolute; z-index: 1; display: none; margin: 0; border: 1px dashed #c9c9c9; border-radius: 8px; pointer-events: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .about-proto :is(.about-pull, h1, section) { transition: none; } }
 /* Small phones: spacing alone isn't enough, so the type steps down too. */
 @media (max-width: 700px) and (max-height: 700px) {
   .about-proto, .about-proto h2, .about-proto small { font-size: 14px; }

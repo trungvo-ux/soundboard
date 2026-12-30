@@ -112,7 +112,7 @@ export function curve(list: HTMLElement) {
     if (event.pointerType === "touch" && event.type !== "pointerdown") return
     clearTimeout(idle)
     const next = (event.target as Element).closest<HTMLElement>(".work-card")
-    if (!next) return release()
+    if (!next || next.querySelector("video")) return release()
     const image = next.querySelector("img")
     if (!image?.complete || !image.naturalWidth) return
     if (next !== card) {

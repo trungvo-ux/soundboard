@@ -7,6 +7,8 @@ import { drag } from "./drag"
 
 type Section = { title: string; copy: string[]; images: { src: string; alt: string }[] }
 
+// Pictures that have a recording; its first frame stands in until it plays.
+const VIDEOS: Record<string, { video: string; still: string }> = { "/uploads/gpu-acceleration-muxehcj8.jpg": { video: "/videos/gpu-acceleration.mp4", still: "/videos/gpu-acceleration-still.jpg" } }
 const COPIES = 5 // enough that even a one-picture study can loop
 const LEAD = 0.376 // where a picture starts, as a share of the screen height (369 of 982 in the frame)
 
@@ -98,7 +100,11 @@ export function Reel({ nodes }: { nodes: StudyNode[] }) {
                 const shown = open === image.src
                 return (
                   <figure className="case-shot" key={image.src}>
-                    <Image src={image.src} alt={copy === 2 ? image.alt : ""} width={1600} height={900} sizes="(max-width: 760px) 100vw, 1100px" loading="eager" />
+                    {VIDEOS[image.src] ? (
+                      <video src={VIDEOS[image.src].video} poster={VIDEOS[image.src].still} aria-label={copy === 2 ? image.alt : undefined} muted loop playsInline autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches} />
+                    ) : (
+                      <Image src={image.src} alt={copy === 2 ? image.alt : ""} width={1600} height={900} sizes="(max-width: 760px) 100vw, 1100px" loading="eager" />
+                    )}
                     {shown ? (
                       <div className="case-story">
                         <div>

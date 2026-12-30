@@ -4,6 +4,8 @@
 .work h1 { margin: 0 0 16px; font-size: 16px; font-weight: 500; }
 .work ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .work-card { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border: 0; border-radius: 16px; background: #f3f4f6; cursor: pointer; }
+.work-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.work[data-carousel] .work-card video { border-radius: 16px; }
 .work-card img { object-fit: cover; transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1); }
 .work-card:focus-visible, .case-close:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
 .work-tags { position: absolute; inset: auto 12px 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
@@ -31,7 +33,7 @@
 .case-content { width: min(990px, 65vw); margin-inline: auto; padding: 96px 0 40vh; }
 .case-reel, .case-reel section { display: grid; gap: clamp(16px, 3.6vw, 54px); }
 .case-shot { position: relative; margin: 0; overflow: hidden; border-radius: 16px; background: #d9d9d9; }
-.case-shot img { display: block; width: 100%; height: 50dvh; object-fit: cover; }
+.case-shot :is(img, video) { display: block; width: 100%; height: 50dvh; object-fit: cover; }
 .case-story { position: absolute; inset: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 24px 24px 72px; background: #f4f4f5; scrollbar-width: none; animation: text-in var(--duration-fast) var(--ease-smooth-out) both; }
 .case-story > div { max-width: 640px; margin: auto; }
 .case-story h3 { margin: 0 0 8px; font-size: 16px; font-weight: 500; }
@@ -64,11 +66,18 @@
 [data-dragging], [data-dragging] * { cursor: grabbing !important; }
 
 /* Carousel variant (/works/carousel). */
-.work[data-carousel] { --card: min(640px, 74vw, 80dvh); display: flex; width: 100%; min-height: 100dvh; flex-direction: column; justify-content: center; padding: 88px 0 40px; background: #fff; }
+.work[data-carousel] { --card: min(85vw, 86dvh); display: flex; width: 100%; min-height: 100dvh; flex-direction: column; justify-content: center; padding: 88px 0 40px; background: #fff; }
 .work[data-carousel] h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .work[data-carousel] ul { position: relative; display: flex; gap: 20px; overflow-x: auto; padding: 24px calc(50% - var(--card) / 2); scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .work[data-carousel] ul::-webkit-scrollbar { display: none; }
 .work[data-carousel] li { flex: 0 0 var(--card); scroll-snap-align: center; }
+@media (orientation: landscape) and (max-height: 520px) { .work[data-carousel] { --card: min(85vw, (100dvh - 190px) * 1.5); padding: 72px 0 8px; } }
+/* Entrance: the first card rises in, then the rest shoot in from the right. */
+.work[data-carousel] li:first-child, .work[data-carousel] .work-caption { animation: work-rise 500ms var(--ease-smooth-out) backwards; }
+.work[data-carousel] li:nth-child(n + 2) { animation: work-shoot 600ms var(--ease-smooth-out) 350ms backwards; }
+.work[data-carousel] li:nth-child(3) { animation-delay: 430ms; }
+@keyframes work-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes work-shoot { from { opacity: 0; transform: translateX(60vw); } }
 .work[data-carousel] .work-card { box-shadow: 0 0 0 1px #ececee; }
 .work[data-carousel] .work-card { overflow: visible; }
 .work[data-carousel] .work-card img { border-radius: 16px; transform: none; transition: none; }
@@ -80,6 +89,13 @@
 .work-caption[data-exit] { animation: none; opacity: 0; filter: blur(var(--blur-large)); translate: 0 calc(-1 * var(--distance-micro)); }
 @keyframes text-in { from { opacity: 0; filter: blur(var(--blur-large)); translate: 0 var(--distance-micro); } }
 .work-caption span { color: #6b7280; font-size: 13px; }
+/* Progress dots: a 24px step each, and a dark pill that slides to the card in the middle. */
+.work-dots { position: relative; display: flex; justify-content: center; align-self: center; margin-top: 8px; animation: work-rise 500ms var(--ease-smooth-out) backwards; }
+.work-dots button { display: grid; width: 24px; height: 44px; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.work-dots button::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: #d1d5db; transition: opacity var(--duration-fast) var(--ease-smooth-out); }
+.work-dots button[aria-current]::before { opacity: 0; }
+.work-dots button:focus-visible { outline: 2px solid #111; outline-offset: -2px; border-radius: 8px; }
+.work-dots::after { content: ""; position: absolute; top: 19px; left: 3px; width: 18px; height: 6px; border-radius: 999px; background: #111; pointer-events: none; translate: calc(var(--at) * 24px) 0; transition: translate var(--duration-medium) var(--ease-smooth-out); }
 @media (hover: hover) and (pointer: fine) {
   .case-close:hover, .case-island button:not([aria-disabled="true"]):hover { background: #e5e7eb; }
   .case-close:hover { background: #dcdee3; }
@@ -92,12 +108,12 @@
 /* Phone: the pictures take the width, a little taller so the story fits. */
 @media (max-width: 760px) {
   .case-content { width: 100%; padding-inline: 16px; background: #fff; } /* a real white in the gaps, or the inverting title has nothing to invert */
-  .case-shot img { height: auto; aspect-ratio: 4 / 3; }
+  .case-shot :is(img, video) { height: auto; aspect-ratio: 4 / 3; }
   .case-story { padding: 16px 16px 68px; }
   .case-story p { font-size: 14px; }
   .case-close { top: calc(20px + env(safe-area-inset-top, 0px)); }
   .case-title { top: calc(34px + env(safe-area-inset-top, 0px)); left: 20px; max-width: 56vw; }
-  .case-title p { display: none; }
+  .case-title p { margin-top: 4px; color: #fff; font-size: 13px; } /* white, so it inverts like the name */
   .case-title { color: #fff; mix-blend-mode: difference; } /* no pill, no top blur: inverts against whatever is behind */
   /* Frosted band under the buttons: solid white at the edge, the blur taking over further up. Eased so it has no edge. */
   .case[open]::after { content: ""; position: fixed; inset-inline: 0; bottom: 0; z-index: 1; height: calc(176px + env(safe-area-inset-bottom, 0px)); pointer-events: none; backdrop-filter: blur(16px); animation: band-in var(--duration-medium) var(--ease-smooth-out) 400ms both;
@@ -108,7 +124,7 @@
   .case[data-closing]::after { animation: none; opacity: 0; }
   .case-title, .case-close, .case-island { z-index: 2; }
 }
-@media (prefers-reduced-motion: reduce) { .work-card, .work-card img, .work-tags span, .work-caption, .case[open] .case-content > *, .case[open] .case-close, .case[open] .case-island, .case[data-paged] .case-content > :nth-child(n), .case[open] .case-title, .case[open]::after, .case-story { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .work-dots, .work-dots::after, .work li, .work[data-carousel] li:nth-child(n + 2), .work[data-carousel] li:first-child, .work[data-carousel] .work-caption, .work-card, .work-card img, .work-tags span, .work-caption, .case[open] .case-content > *, .case[open] .case-close, .case[open] .case-island, .case[data-paged] .case-content > :nth-child(n), .case[open] .case-title, .case[open]::after, .case-story { transition: none !important; animation: none !important; } }
 .case-close svg { transition: rotate var(--duration-fast) var(--ease-smooth-out); }
 .case-close:active { transform: scale(0.96); }
 @media (prefers-reduced-motion: reduce) { .case-close svg { transition: none; } }
@@ -122,3 +138,12 @@
 .work[data-grid] .work-card { height: 100%; aspect-ratio: auto; }
 .work-empty { border-radius: 16px; background: #f3f4f6; }
 .work[data-grid] .work-tags { display: none; }
+/* Phones show just the three projects: stacked in portrait, side by side in landscape. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .work[data-grid] ul { grid-template-columns: minmax(0, 1fr); }
+  .work[data-grid] .work-empty { display: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .work[data-grid] ul { grid-template-rows: minmax(0, 1fr); }
+  .work[data-grid] .work-empty { display: none; }
+}

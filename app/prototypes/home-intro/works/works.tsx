@@ -2,7 +2,7 @@ import { getStudies } from "@/lib/study-server"
 import { SelectedWork } from "./selected-work"
 
 // Case studies live under Works; side projects to play with live under Playground.
-const CASES = ["watsonx", "zeme-redesign", "agentic"] // current work first
+const CASES = ["watsonx", "agentic", "zeme-redesign"] // current work first
 const PLAY = ["portfolio", "hush", "lookbook"]
 
 export async function Works({ carousel, playground }: { carousel?: boolean; playground?: boolean }) {

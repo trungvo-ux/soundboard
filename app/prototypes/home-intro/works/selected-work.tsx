@@ -7,6 +7,9 @@ import { ArrowLeft, ArrowRight, X } from "lucide-react"
 import { curve } from "./curve"
 import { drag } from "./drag"
 import { Reel } from "./reel"
+
+// Cards that play a recording. The still sits underneath as the poster and is what grows into the case study.
+const CARD_VIDEOS: Record<string, { video: string; still: string }> = { "/uploads/ibmlogo-muw9ra5j.png": { video: "/videos/gpu-acceleration.mp4", still: "/videos/gpu-acceleration-still.jpg" }, "/uploads/agents-muxbn6ut.png": { video: "/videos/linkedin-video.mp4", still: "/videos/linkedin-video-still.jpg" } }
 import "./selected-work.css"
 import type { StudyNode } from "@/lib/study"
 
@@ -170,7 +173,8 @@ export function SelectedWork({ work, carousel = false, playground = false }: { w
         {work.map((entry, index) => (
           <li key={entry.slug}>
             <button ref={(node) => { cards.current[index] = node }} type="button" className="work-card" aria-label={playground ? `Open ${entry.name}` : `Open ${entry.name} case study`} onClick={() => (carousel && index !== active ? center(index) : open(index))}>
-              <Image src={entry.cover} alt="" fill sizes="(max-width: 760px) 100vw, 720px" loading={carousel ? "eager" : "lazy"} />
+              <Image src={CARD_VIDEOS[entry.cover]?.still ?? entry.cover} alt="" fill sizes="(max-width: 760px) 100vw, 90vh" loading={carousel ? "eager" : "lazy"} />
+              {CARD_VIDEOS[entry.cover] ? <video src={CARD_VIDEOS[entry.cover].video} muted loop playsInline ref={(video) => { if (video && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) void video.play().catch(() => {}) }} /> : null}
               <span className="work-tags">{entry.tags.map((tag) => <span key={tag}>{tag}</span>)}</span>
             </button>
           </li>
@@ -179,6 +183,11 @@ export function SelectedWork({ work, carousel = false, playground = false }: { w
         {playground ? Array.from({ length: Math.max(0, 9 - work.length) }, (_, index) => <li key={`empty-${index}`} className="work-empty" aria-hidden="true" />) : null}
       </ul>
       {carousel && work[shown] ? <p key={shown} className="work-caption" data-exit={shown !== active || undefined} aria-live="polite">{work[shown].name}<span>{work[shown].year}</span></p> : null}
+      {carousel && work.length > 1 ? (
+        <nav className="work-dots" aria-label="Projects" style={{ "--at": active } as React.CSSProperties}>
+          {work.map((entry, index) => <button key={entry.slug} type="button" aria-label={`Show ${entry.name}`} aria-current={index === active || undefined} onClick={() => center(index)} />)}
+        </nav>
+      ) : null}
 
       <dialog ref={dialog} className="case" aria-label={item ? `${item.name} case study` : "Case study"} onCancel={(event) => { event.preventDefault(); close() }}>
         {item ? (

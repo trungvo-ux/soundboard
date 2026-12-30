@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation"
 import "./sandwich.css"
 
 const base = "/prototypes/home-intro"
+const PHONES = "(max-width: 700px), (orientation: landscape) and (max-height: 520px)"
 const links = [["Home", base], ["Works", `${base}/works`], ["Playground", `${base}/playground`], ["About", `${base}/about`], ["Inquiries", `${base}/email`]]
 // The dot swings out past the longest label and settles, so it never crosses the pages in between.
 function hop(dot: HTMLElement, menu: HTMLElement, from: { x: number; y: number }, to: { x: number; y: number }) {
@@ -40,25 +41,25 @@ export function Sandwich({ children }: { children: ReactNode }) {
     button.current?.focus()
   }
 
-  // The dot slides to the chosen page first, then the page changes.
+  // Desktop: the dot slides to the chosen page first, then the page changes. Phones go straight there.
   const go = (event: React.MouseEvent, href: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
     if (href === pathname) return close()
     window.clearTimeout(push.current)
     setPicked(href)
-    const wait = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 450
+    const wait = window.matchMedia(`${PHONES}, (prefers-reduced-motion: reduce)`).matches ? 0 : 450
     push.current = window.setTimeout(() => router.push(href), wait)
   }
 
-  // Hold the menu a beat on the new page, then ease it away.
+  // Hold the menu a beat on the new page (not on phones), then ease it away.
   useEffect(() => {
     if (!picked || pathname !== picked) return
     const timer = window.setTimeout(() => {
       setPicked(null)
       setOpen(false)
       button.current?.focus()
-    }, 350)
+    }, window.matchMedia(PHONES).matches ? 0 : 350)
     return () => window.clearTimeout(timer)
   }, [picked, pathname])
 
@@ -87,13 +88,16 @@ export function Sandwich({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!open) return
     const measure = () => {
-      if (window.matchMedia("(max-width: 700px), (orientation: landscape) and (max-height: 520px)").matches) return setFit(null)
+      if (window.matchMedia(PHONES).matches) return setFit(null)
       const side = menu.current?.offsetWidth ?? 240
       const board = document.querySelector<HTMLElement>(".sandwich-page .home-soundboard-reveal")
       // About is a column that already fits the height: it keeps its size unless the card is narrower than it.
       const column = document.querySelector<HTMLElement>(".sandwich-page .about-proto")
-      const width = (window.innerWidth - side - 36) / ((board ?? column)?.offsetWidth || window.innerWidth)
-      const height = column ? 1 : (window.innerHeight - 48) / (board?.offsetHeight || window.innerHeight)
+      // Full-width pages (Works, Playground) fill the card edge to edge; only the board needs breathing room.
+      const width = (window.innerWidth - side - (board || column ? 36 : 12)) / ((board ?? column)?.offsetWidth || window.innerWidth)
+      // Under 1440 the name moves above the board (name.css), so it needs that room too, or short screens cut it off.
+      const name = window.innerWidth < 1440 ? document.querySelector<HTMLElement>(".sandwich-page .intro-name-top")?.offsetHeight ?? 0 : 0
+      const height = board ? (window.innerHeight - 48) / (board.offsetHeight + (name && 2 * (name + 16))) : 1
       setFit({ side, scale: Math.min(1, width, height) })
     }
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && close()

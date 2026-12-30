@@ -6,6 +6,8 @@
 .intro-name-top { left: anchor(left); bottom: calc(anchor(top) + 16px); opacity: 0; }
 /* Big screens keep the side name. Under 1440px the menu pushes it off the card, so it moves up top. */
 @media (max-width: 1439px) {
+  /* The flight (name-flight.tsx) does the moving; a CSS transition would override it. */
+  .intro-name { transition: none; transform-origin: left center; }
   .sandwich[data-open="true"] .intro-name-side { opacity: 0; }
   .sandwich[data-open="true"] .intro-name-top { opacity: 1; }
 }
@@ -17,5 +19,7 @@ body:has([data-intro="done"]) .intro-name { animation: name-in 400ms ease-out 65
 @keyframes name-in { from { filter: opacity(0); } }
 /* No room beside the board. */
 @media (max-width: 959px) { .intro-name-side { clip-path: inset(50%); } .intro-name-top { opacity: 1; } }
+/* Short landscape: no room above the board (it was cut off), but there is room beside it. */
+@media (min-width: 640px) and (max-width: 959px) and (orientation: landscape) and (max-height: 520px) { .intro-name-side { clip-path: none; } .intro-name-top { opacity: 0; } }
 @media (max-width: 700px) { .intro-name { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { body .intro-name { transition: none; animation: none; } }
