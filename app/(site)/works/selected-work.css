@@ -51,7 +51,7 @@
 .case-island button:active { transform: scale(0.96); }
 .case-island button[aria-disabled="true"] { color: #b4b8bf; cursor: default; transform: none; }
 .case-island button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
-.case[open] .case-content > *, .case[open] .case-close, .case[open] .case-island, .case[open] .case-title { animation: blur-in var(--duration-medium) var(--ease-smooth-out) 400ms both; }
+.case[open] .case-content > *, .case[open] .case-close, .case[open] .case-island, .case[open] .case-title { animation: blur-in var(--duration-medium) var(--ease-smooth-out) 400ms backwards; } /* not "both": that would keep the whole reel on one huge filtered layer */
 .case[open] .case-content > :nth-child(2) { animation-delay: calc(400ms + var(--duration-stagger)); }
 .case[open] .case-content > :nth-child(n + 3) { animation-delay: calc(400ms + 2 * var(--duration-stagger)); }
 /* Paging slides the new study in from the side of the arrow that was pressed. */
@@ -123,6 +123,11 @@
   }
   .case[data-closing]::after { animation: none; opacity: 0; }
   .case-title, .case-close, .case-island { z-index: 2; }
+}
+/* Touch: one pass instead of a loop, so it ends just above the buttons, and a story hands the scroll on at its end. */
+@media (pointer: coarse) {
+  .case-content { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
+  .case-story { overscroll-behavior: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .work-dots, .work-dots::after, .work li, .work[data-carousel] li:nth-child(n + 2), .work[data-carousel] li:first-child, .work[data-carousel] .work-caption, .work-card, .work-card img, .work-tags span, .work-caption, .case[open] .case-content > *, .case[open] .case-close, .case[open] .case-island, .case[data-paged] .case-content > :nth-child(n), .case[open] .case-title, .case[open]::after, .case-story, .case-more span { transition: none !important; animation: none !important; } }
 .case-close svg { transition: rotate var(--duration-fast) var(--ease-smooth-out); }

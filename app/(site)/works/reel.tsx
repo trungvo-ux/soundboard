@@ -11,6 +11,9 @@ type Section = { blocks: StudyTextNode[]; images: { src: string; alt: string }[]
 // Pictures that have a recording; its first frame stands in until it plays.
 const VIDEOS: Record<string, { video: string; still: string }> = { "/uploads/gpu-acceleration-muxehcj8.jpg": { video: "/videos/gpu-acceleration.mp4", still: "/videos/gpu-acceleration-still.jpg" }, "/uploads/agents-muxbn6ut.png": { video: "/videos/linkedin-video.mp4", still: "/videos/linkedin-video-still.jpg" } }
 const COPIES = 5 // enough that even a one-picture study can loop
+// Fingers get one plain pass, top to bottom. The loop works by moving scrollTop mid-scroll, which iOS can't do
+// during a flick: the page leaps, the momentum dies and the pictures go blank.
+const touch = () => window.matchMedia("(pointer: coarse)").matches
 
 // Studies run picture, then its write-up. Text with no new picture above it joins the section before.
 function toSections(nodes: StudyNode[]) {
@@ -28,17 +31,19 @@ function toSections(nodes: StudyNode[]) {
   return sections
 }
 
-// A case study as an endless vertical reel: with a "Read more" button on each picture.
+// A case study as a vertical reel (endless with a mouse, a single pass on touch): with a "Read more" button on each picture.
 export function Reel({ nodes }: { nodes: StudyNode[] }) {
   const sections = useMemo(() => toSections(nodes).filter((section) => section.images.length), [nodes])
   const reel = useRef<HTMLDivElement>(null)
+  const [copies] = useState(() => (touch() ? 1 : COPIES)) // only ever rendered in the browser, once a card is opened
+  const main = Math.floor(copies / 2) // the copy that is read out and tabbed through
   // By picture, so every looped copy opens together and the copies stay the same.
   const [open, setOpen] = useState<string | null>(null)
 
   useEffect(() => {
     const list = reel.current
     const panel = list?.closest("dialog")
-    if (!list || !panel || !sections.length) return
+    if (!list || !panel || !sections.length || copies === 1) return
     const block = (index: number) => list.children[index] as HTMLElement
     const span = () => block(sections.length).offsetTop - block(0).offsetTop
     let ready = false
@@ -90,22 +95,22 @@ export function Reel({ nodes }: { nodes: StudyNode[] }) {
       observer.disconnect()
       panel.removeEventListener("scroll", scroll)
     }
-  }, [sections])
+  }, [sections, copies])
 
   return (
       <article className="case-content">
         <div ref={reel} className="case-reel">
-          {Array.from({ length: COPIES }, (_, copy) => sections.map((section, index) => (
-            <section key={`${copy}-${index}`} aria-hidden={copy !== 2 || undefined}>
+          {Array.from({ length: copies }, (_, copy) => sections.map((section, index) => (
+            <section key={`${copy}-${index}`} aria-hidden={copy !== main || undefined}>
               {section.images.map((image) => {
                 const title = section.blocks[0]?.title || "The story"
                 const shown = open === image.src
                 return (
                   <figure className="case-shot" key={image.src}>
                     {VIDEOS[image.src] ? (
-                      <video src={VIDEOS[image.src].video} poster={VIDEOS[image.src].still} aria-label={copy === 2 ? image.alt : undefined} muted loop playsInline autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches} />
+                      <video src={VIDEOS[image.src].video} poster={VIDEOS[image.src].still} aria-label={copy === main ? image.alt : undefined} muted loop playsInline autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches} />
                     ) : (
-                      <Image src={image.src} alt={copy === 2 ? image.alt : ""} width={1600} height={900} sizes="(max-width: 760px) 100vw, 1100px" loading="eager" />
+                      <Image src={image.src} alt={copy === main ? image.alt : ""} width={1600} height={900} sizes="(max-width: 760px) 100vw, 1100px" loading="eager" />
                     )}
                     {section.blocks.length ? (
                       // Stays mounted so it can fade out as well as in.
@@ -122,7 +127,7 @@ export function Reel({ nodes }: { nodes: StudyNode[] }) {
                       </div>
                     ) : null}
                     {section.blocks.length ? (
-                      <button type="button" className="case-more" tabIndex={copy === 2 ? 0 : -1} aria-expanded={shown} aria-label={shown ? `Close: ${title}` : `Read more: ${title}`} onClick={() => setOpen(shown ? null : image.src)}>
+                      <button type="button" className="case-more" tabIndex={copy === main ? 0 : -1} aria-expanded={shown} aria-label={shown ? `Close: ${title}` : `Read more: ${title}`} onClick={() => setOpen(shown ? null : image.src)}>
                         <span key={String(shown)}>{shown ? "Close" : "Read more"}</span>
                       </button>
                     ) : null}
