@@ -13,8 +13,10 @@ export function EdgeStrips({ open, phones }: { open: boolean; phones: string }) 
   useEffect(() => {
     if (open) used.current = window.matchMedia(phones).matches
     if (!used.current) return
-    // The page slides down off the screen and back up. It covers all but the last few pixels in 500 of its 750ms.
-    const far = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500
+    // The page slides down off the screen and back up, covering all but the last few pixels in two thirds of the time.
+    // Read from the running animation: turning back midway shortens it, and reduced motion has none.
+    const slide = document.querySelector(".sandwich-page")?.getAnimations()[0]?.effect?.getComputedTiming().duration
+    const far = (Number(slide ?? 0) * 2) / 3
     const at = (ms: number, run: () => void) => window.setTimeout(run, ms)
     const timers = open
       ? [at(0, () => setTop("dark")), at(far, () => setBottom("dark"))]
