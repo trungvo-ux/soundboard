@@ -2,28 +2,29 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
-import type { StudyNode } from "@/lib/study"
+import { DetailAction } from "@/components/study-story"
+import type { StudyNode, StudyTextNode } from "@/lib/study"
 import { drag } from "./drag"
 
-type Section = { title: string; copy: string[]; images: { src: string; alt: string }[] }
+type Section = { blocks: StudyTextNode[]; images: { src: string; alt: string }[] }
 
 // Pictures that have a recording; its first frame stands in until it plays.
 const VIDEOS: Record<string, { video: string; still: string }> = { "/uploads/gpu-acceleration-muxehcj8.jpg": { video: "/videos/gpu-acceleration.mp4", still: "/videos/gpu-acceleration-still.jpg" }, "/uploads/agents-muxbn6ut.png": { video: "/videos/linkedin-video.mp4", still: "/videos/linkedin-video-still.jpg" } }
 const COPIES = 5 // enough that even a one-picture study can loop
 
-// Studies run picture, then its write-up. A text block closes the section its pictures opened.
+// Studies run picture, then its write-up. Text with no new picture above it joins the section before.
 function toSections(nodes: StudyNode[]) {
   const sections: Section[] = []
   let images: Section["images"] = []
   for (const node of nodes) {
     if (node.type === "image") {
       for (const src of [node.src, node.srcB]) if (src) images.push({ src, alt: node.alt ?? "" })
-    } else if (node.title || !sections.length || images.length) {
-      sections.push({ title: node.title ?? "", copy: [node.copy], images })
+    } else if (images.length || !sections.length) {
+      sections.push({ blocks: [node], images })
       images = []
-    } else sections[sections.length - 1].copy.push(node.copy)
+    } else sections[sections.length - 1].blocks.push(node)
   }
-  if (images.length) sections.push({ title: "", copy: [], images })
+  if (images.length) sections.push({ blocks: [], images })
   return sections
 }
 
@@ -97,7 +98,7 @@ export function Reel({ nodes }: { nodes: StudyNode[] }) {
           {Array.from({ length: COPIES }, (_, copy) => sections.map((section, index) => (
             <section key={`${copy}-${index}`} aria-hidden={copy !== 2 || undefined}>
               {section.images.map((image) => {
-                const title = section.title || "The story"
+                const title = section.blocks[0]?.title || "The story"
                 const shown = open === image.src
                 return (
                   <figure className="case-shot" key={image.src}>
@@ -106,16 +107,21 @@ export function Reel({ nodes }: { nodes: StudyNode[] }) {
                     ) : (
                       <Image src={image.src} alt={copy === 2 ? image.alt : ""} width={1600} height={900} sizes="(max-width: 760px) 100vw, 1100px" loading="eager" />
                     )}
-                    {section.copy.length ? (
+                    {section.blocks.length ? (
                       // Stays mounted so it can fade out as well as in.
                       <div className="case-story" data-open={shown || undefined}>
                         <div>
-                          {section.title ? <h3>{section.title}</h3> : null}
-                          {section.copy.map((text) => <p key={text}>{text}</p>)}
+                          {section.blocks.map((block) => (
+                            <div className="case-block" key={block.id}>
+                              {block.title ? <h3>{block.title}</h3> : null}
+                              <p>{block.copy}</p>
+                              {block.action ? <DetailAction action={block.action} /> : null}
+                            </div>
+                          ))}
                         </div>
                       </div>
                     ) : null}
-                    {section.copy.length ? (
+                    {section.blocks.length ? (
                       <button type="button" className="case-more" tabIndex={copy === 2 ? 0 : -1} aria-expanded={shown} aria-label={shown ? `Close: ${title}` : `Read more: ${title}`} onClick={() => setOpen(shown ? null : image.src)}>
                         <span key={String(shown)}>{shown ? "Close" : "Read more"}</span>
                       </button>

@@ -42,7 +42,7 @@ function Photo({ image, priority = false, eager = false }: { image: StudyImageNo
   </div>
 }
 
-function DetailAction({ action }: { action: StudyAction }) {
+export function DetailAction({ action }: { action: StudyAction }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => { if (resetTimer.current) clearTimeout(resetTimer.current) }, [])

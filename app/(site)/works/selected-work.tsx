@@ -195,7 +195,6 @@ export function SelectedWork({ work, carousel = false, playground = false }: { w
             <button type="button" className="case-close" aria-label="Close case study" onClick={close}><X size={18} aria-hidden="true" /></button>
             <header className="case-title" key={`title-${item.slug}`}>
               <h2>{item.name}</h2>
-              <p>{[item.year, item.role, item.status].filter(Boolean).join(" · ")}</p>
             </header>
             <Reel key={item.slug} nodes={item.nodes} />
             <nav className="case-island" aria-label={playground ? "Projects" : "Case studies"}>

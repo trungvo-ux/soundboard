@@ -129,7 +129,7 @@ export function Sandwich({ children }: { children: ReactNode }) {
         <span ref={dot} className="sandwich-dot" aria-hidden="true" />
         <div className="sandwich-footer">
           <a href="https://www.linkedin.com/in/trung--vo" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <Link href="/email" onClick={(event) => go(event, "/email")}>Email</Link>
+          <a href="mailto:hello@trung.xyz">Email</a>
           <a href="https://x.com/trungvo23" target="_blank" rel="noopener noreferrer">X</a>
         </div>
       </nav>

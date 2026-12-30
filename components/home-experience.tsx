@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
 import { Soundboard } from "@/components/soundboard"
 import { PortfolioNav } from "@/components/portfolio-nav"
 import "./home-experience.css"
@@ -110,7 +109,7 @@ export function HomeExperience({ outlineFirst = false }: { outlineFirst?: boolea
               <span className="home-social-dot" aria-hidden="true" />
               <a href="https://x.com/trungvo23" target="_blank" rel="noopener noreferrer">X</a>
               <span className="home-social-dot" aria-hidden="true" />
-              <Link href="/email">Email</Link>
+              <a href="mailto:hello@trung.xyz">Email</a>
             </nav>
           </div>
         </main>

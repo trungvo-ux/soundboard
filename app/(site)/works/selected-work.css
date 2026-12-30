@@ -40,13 +40,12 @@
 .case-story > div { max-width: 640px; margin: auto; }
 .case-story h3 { margin: 0 0 8px; font-size: 16px; font-weight: 500; }
 .case-story p { margin: 0; color: #4b5563; font-size: 16px; line-height: 1.45; white-space: pre-line; }
-.case-story p + p { margin-top: 12px; }
+.case-block + .case-block { margin-top: 24px; }
 .case-more { position: absolute; left: 12px; bottom: 12px; display: inline-flex; min-height: 44px; align-items: center; padding: 0 16px; border: 0; border-radius: 22px; background: rgb(255 255 255 / 0.92); color: #111; font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1; backdrop-filter: blur(12px); cursor: pointer; }
 .case-more:active { transform: scale(0.96); }
 .case-more:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 .case-title { position: fixed; top: calc(37px + env(safe-area-inset-top, 0px)); left: 24px; max-width: calc((100vw - min(990px, 65vw)) / 2 - 36px); }
 .case-title h2 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.15; }
-.case-title p { margin: 8px 0 0; color: #6b7280; font-size: 14px; }
 .case-island { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 1; display: flex; gap: 8px; }
 .case-island button { display: grid; flex: 0 0 52px; height: 52px; place-items: center; border: 0; border-radius: 999px; background: #f3f4f6; color: #111; cursor: pointer; }
 .case-island button:active { transform: scale(0.96); }
@@ -115,7 +114,6 @@
   .case-story p { font-size: 14px; }
   .case-close { top: calc(20px + env(safe-area-inset-top, 0px)); }
   .case-title { top: calc(34px + env(safe-area-inset-top, 0px)); left: 20px; max-width: 56vw; }
-  .case-title p { margin-top: 4px; color: #fff; font-size: 13px; } /* white, so it inverts like the name */
   .case-title { color: #fff; mix-blend-mode: difference; } /* no pill, no top blur: inverts against whatever is behind */
   /* Frosted band under the buttons: solid white at the edge, the blur taking over further up. Eased so it has no edge. */
   .case[open]::after { content: ""; position: fixed; inset-inline: 0; bottom: 0; z-index: 1; height: calc(176px + env(safe-area-inset-bottom, 0px)); pointer-events: none; backdrop-filter: blur(16px); animation: band-in var(--duration-medium) var(--ease-smooth-out) 400ms both;
