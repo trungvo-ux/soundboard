@@ -114,3 +114,5 @@
 .edge-strip[data-edge="top"] { top: 0; }
 .edge-strip[data-edge="bottom"] { bottom: 0; }
 .edge-strip[data-tone="light"] { background: #fff; }
+/* The page is inset 12px while it rises, so this one is too. Safari needs strips at least 90% of the screen wide. */
+.edge-strip[data-edge="bottom"][data-tone="light"] { left: 12px; right: 12px; }
