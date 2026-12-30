@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { EdgeStrips } from "./edge-strips"
 import { skipIntro } from "./played"
 import "./sandwich.css"
 
@@ -137,6 +138,7 @@ export function Sandwich({ children }: { children: ReactNode }) {
           <a href="https://x.com/trungvo23" target="_blank" rel="noopener noreferrer">X</a>
         </div>
       </nav>
+      <EdgeStrips open={open} phones={PHONES} />
     </div>
   )
 }

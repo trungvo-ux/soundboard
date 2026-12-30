@@ -107,3 +107,10 @@
 /* A page that is not ready. */
 .sandwich-menu > a[aria-disabled="true"], .sandwich-menu > a[aria-disabled="true"]:hover { color: #636366; cursor: default; translate: none; }
 .sandwich-badge { margin-left: 10px; padding: 4px 8px; border-radius: 999px; background: #3a3a3c; color: #d1d1d6; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; }
+
+/* Strips that tell iPhone browsers how to tint their bars (edge-strips.tsx, trace.tsx). Same colours as the screen
+   behind them, so they don't show. Safari skips strips of 10px or less. */
+.edge-strip { position: fixed; left: 0; right: 0; z-index: 51; height: 12px; background: #1c1c1e; pointer-events: none; }
+.edge-strip[data-edge="top"] { top: 0; }
+.edge-strip[data-edge="bottom"] { bottom: 0; }
+.edge-strip[data-tone="light"] { background: #fff; }
