@@ -9,8 +9,8 @@
 .intro-trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #000; stroke-width: 1.25; }
 .intro-trace rect { stroke-dasharray: 1; stroke-dashoffset: 1; animation: intro-draw 700ms cubic-bezier(0.45, 0, 0.2, 1) forwards; }
 @keyframes intro-draw { to { stroke-dashoffset: 0; } }
-/* Name and Menu arrive after the board has popped in. */
-.sandwich[data-open="false"]:has([data-intro="done"]) .sandwich-button { transition-delay: 0s, 650ms, 0s; }
+/* Name and Menu arrive after the board has popped in. Visibility waits too, so Menu can't be pressed before it shows. */
+.sandwich[data-open="false"]:has([data-intro="done"]) .sandwich-button { transition: transform 150ms ease-out, opacity 550ms ease 650ms, background-color 150ms ease-out, visibility 0s 650ms; }
 @media (prefers-reduced-motion: reduce) { .intro-night { display: none; } }
 /* Coming back to Home: no blueprint, the board just fades in. */
 .intro-home[data-return] .home-soundboard-blueprint { display: none; }
