@@ -44,7 +44,7 @@
   .sandwich-page .soundboard-pad:enabled:hover .soundboard-key-halo, .sandwich-page .soundboard-loop:enabled:hover .soundboard-loop-cap { scale: 1.04; filter: brightness(1.03); }
 }
 @media (prefers-reduced-motion: reduce) { .sandwich-menu > a, .sandwich-page .soundboard-key-halo, .sandwich-page .soundboard-loop-cap { transition: none !important; } }
-/* Phones: the white card closes down and away, leaving a full-screen menu. */
+/* Phones: the menu drops down over the page, edge to edge. */
 @media (max-width: 700px), (orientation: portrait) and (max-width: 1024px), (orientation: landscape) and (max-height: 520px) {
   /* Icon only, a 52px circle like the case study controls. */
   .sandwich-button { width: 52px; padding: 0; }
@@ -114,5 +114,7 @@
 .edge-strip[data-edge="top"] { top: 0; }
 .edge-strip[data-edge="bottom"] { bottom: 0; }
 .edge-strip[data-tone="light"] { background: #fff; }
-/* The page is inset 12px while it rises, so this one is too. Safari needs strips at least 90% of the screen wide. */
-.edge-strip[data-edge="bottom"][data-tone="light"] { left: 12px; right: 12px; }
+/* Browsers that tint their bars from the page's own background instead. The shell covers it, so it never shows. */
+@media (max-width: 700px), (orientation: portrait) and (max-width: 1024px), (orientation: landscape) and (max-height: 520px) {
+  body:has(.sandwich[data-open="true"]) { background: #1c1c1e; }
+}

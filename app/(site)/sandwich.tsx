@@ -120,8 +120,8 @@ export function Sandwich({ children }: { children: ReactNode }) {
         <span className="sandwich-label" aria-hidden="true">Menu</span>
         <span className="sandwich-icon" aria-hidden="true"><i /><i /><i /></span>
       </button>
-      <div className="sandwich-page" style={open ? { clipPath: fit ? `inset(12px ${fit.side}px 12px 12px round 16px)` : "inset(100% 12px 0px 12px round 16px)" } : undefined}>
-        <div className="sandwich-content" inert={open} style={open ? { transform: fit ? `translateX(${(12 - fit.side) / 2}px) scale(${fit.scale})` : "scale(0.9)" } : undefined}>{children}</div>
+      <div className="sandwich-page" style={open ? { clipPath: fit ? `inset(12px ${fit.side}px 12px 12px round 16px)` : "inset(100% 0px 0px 0px round 0px)" } : undefined}>
+        <div className="sandwich-content" inert={open} style={open && fit ? { transform: `translateX(${(12 - fit.side) / 2}px) scale(${fit.scale})` } : undefined}>{children}</div>
         {open ? <button type="button" className="sandwich-scrim" tabIndex={-1} aria-hidden="true" onClick={close} /> : null}
       </div>
       <nav ref={menu} id="sandwich-menu" className="sandwich-menu" aria-label="Primary navigation" inert={!open}>
