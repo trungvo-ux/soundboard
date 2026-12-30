@@ -68,3 +68,5 @@
   .about-proto, .about-proto h2, .about-proto small { font-size: 14px; }
   .about-proto h1 { font-size: 18px; }
 }
+/* Phones, upright or sideways: no Shambles. iPad and desktop keep it. */
+@media (max-width: 700px), (orientation: landscape) and (max-height: 520px) { .about-proto > .about-shambles { display: none; } }

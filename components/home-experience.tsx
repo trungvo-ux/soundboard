@@ -31,7 +31,7 @@ function timeSinceLastSeen(now: number) {
 }
 
 // outlineFirst: the blueprint traces alone in the viewport centre, then lifts as everything else eases in.
-export function HomeExperience({ outlineFirst = false }: { outlineFirst?: boolean }) {
+export function HomeExperience({ outlineFirst = false, revealDelay }: { outlineFirst?: boolean; revealDelay?: number }) {
   const boardRef = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   const [boardRevealed, setBoardRevealed] = useState(false)
@@ -74,9 +74,9 @@ export function HomeExperience({ outlineFirst = false }: { outlineFirst?: boolea
       return () => cancelAnimationFrame(frame)
     }
     // Outline: last pad finishes tracing at ~975ms, then a short beat.
-    const timer = window.setTimeout(() => setBoardRevealed(true), outlineFirst ? 1150 : 1000)
+    const timer = window.setTimeout(() => setBoardRevealed(true), revealDelay ?? (outlineFirst ? 1150 : 1000))
     return () => window.clearTimeout(timer)
-  }, [waiting, outlineFirst])
+  }, [waiting, outlineFirst, revealDelay])
 
   return (
     <div className="home-page" data-intro={outlineFirst ? (boardRevealed ? "done" : "outline") : undefined}>
