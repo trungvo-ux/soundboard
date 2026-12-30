@@ -4,9 +4,9 @@
       "slug": "zeme-redesign",
       "product": "Zeme Redesign",
       "year": "2025",
-      "status": "Redesign",
+      "status": "",
       "statusColor": "#0072f5",
-      "client": "Zeme",
+      "role": "Founding Designer",
       "url": "https://zeme.io/",
       "nodes": [
         {
@@ -14,7 +14,7 @@
           "type": "image",
           "wide": true,
           "columns": 1,
-          "src": "/uploads/zeme-muxbkz1l.jpg"
+          "src": "/uploads/frame-1511138067-my9ur0rt-crop.jpg"
         },
         {
           "id": "n2",
@@ -28,7 +28,7 @@
           "type": "image",
           "wide": true,
           "columns": 1,
-          "src": "/uploads/frame-85-muxnpb9c.jpg"
+          "src": "/uploads/frame-1511138063-my9ur8tn-crop.jpg"
         },
         {
           "id": "n4",
@@ -42,8 +42,7 @@
           "type": "image",
           "wide": true,
           "columns": 1,
-          "src": "/uploads/frame-87-muxnpf6f.jpg",
-          "srcB": "/uploads/right-msjntnx2.png"
+          "src": "/uploads/frame-1511138066-my9urjha-crop.jpg"
         },
         {
           "id": "n6",
@@ -57,7 +56,7 @@
           "type": "image",
           "wide": true,
           "columns": 1,
-          "src": "/uploads/frame-86-muxnpmky.jpg"
+          "src": "/uploads/frame-1511138065-my9urrlf-crop.jpg"
         },
         {
           "id": "n11",
@@ -71,7 +70,7 @@
           "type": "image",
           "wide": true,
           "columns": 1,
-          "src": "/uploads/frame-88-muxnpqsf.jpg"
+          "src": "/uploads/frame-1511138064-my9us1zh-crop.jpg"
         },
         {
           "id": "n10",
@@ -88,6 +87,7 @@
       "status": "Agentic search",
       "statusColor": "#0072f5",
       "client": "Zeme",
+      "role": "Founding Designer",
       "url": "https://zeme.io/",
       "nodes": [
         {
@@ -109,7 +109,7 @@
           "type": "image",
           "wide": true,
           "columns": 1,
-          "src": "/uploads/frame-82-muxi66bw.jpg"
+          "src": "/uploads/image-png-my9uiln9-crop.jpg"
         },
         {
           "id": "n4",
@@ -123,7 +123,7 @@
           "type": "image",
           "wide": true,
           "columns": 1,
-          "src": "/uploads/frame-83-muxi68xj.jpg"
+          "src": "/uploads/phone-jpg-my9uip3p-crop.jpg"
         },
         {
           "id": "n5",
@@ -131,13 +131,6 @@
           "title": "A New Agentic Experience",
           "copy": "Zeme could keep working after the first conversation. With a renter’s preferences in context, the agent could watch new inventory and send relevant updates without another manual search. I designed the experience around a simple loop: describe a need, review matches, refine preferences, and receive new options. The challenge was making memory and proactive behavior feel useful rather than intrusive.",
           "muted": false
-        },
-        {
-          "id": "n8",
-          "type": "image",
-          "wide": true,
-          "columns": 1,
-          "src": "/uploads/frame-84-muxi6bbk.jpg"
         },
         {
           "id": "n6",

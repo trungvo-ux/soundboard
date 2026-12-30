@@ -1,7 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import Link from "next/link"
+import { useEffect, useRef, useState } from "react"
 import { Soundboard } from "@/components/soundboard"
 import { PortfolioNav } from "@/components/portfolio-nav"
 import "./home-experience.css"
@@ -31,25 +30,13 @@ function timeSinceLastSeen(now: number) {
   return `${days} days ago`
 }
 
-export function HomeExperience() {
+// outlineFirst: the blueprint traces alone in the viewport centre, then lifts as everything else eases in.
+export function HomeExperience({ outlineFirst = false }: { outlineFirst?: boolean }) {
+  const boardRef = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   const [boardRevealed, setBoardRevealed] = useState(false)
   // null until mount so SSR/prerender never bakes a stale relative string into HTML
   const [now, setNow] = useState<number | null>(null)
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setShown(true))
-    return () => cancelAnimationFrame(frame)
-  }, [])
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const frame = requestAnimationFrame(() => setBoardRevealed(true))
-      return () => cancelAnimationFrame(frame)
-    }
-    const timer = window.setTimeout(() => setBoardRevealed(true), 1000)
-    return () => window.clearTimeout(timer)
-  }, [])
-
   useEffect(() => {
     const update = () => setNow(Date.now())
     update()
@@ -64,11 +51,38 @@ export function HomeExperience() {
     }
   }, [])
 
+  // The last-seen line changes the copy height, so measure only once it has text.
+  const measuring = outlineFirst && now == null
+  useEffect(() => {
+    if (measuring) return
+    const frame = requestAnimationFrame(() => {
+      const board = boardRef.current
+      if (outlineFirst && board && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const { top, height } = board.getBoundingClientRect()
+        board.style.setProperty("--intro-shift", `${window.innerHeight / 2 - top - height / 2}px`)
+      }
+      setShown(true)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [measuring, outlineFirst])
+
+  const waiting = outlineFirst && !shown
+  useEffect(() => {
+    if (waiting) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const frame = requestAnimationFrame(() => setBoardRevealed(true))
+      return () => cancelAnimationFrame(frame)
+    }
+    // Outline: last pad finishes tracing at ~975ms, then a short beat.
+    const timer = window.setTimeout(() => setBoardRevealed(true), outlineFirst ? 1150 : 1000)
+    return () => window.clearTimeout(timer)
+  }, [waiting, outlineFirst])
+
   return (
-    <div className="home-page">
+    <div className="home-page" data-intro={outlineFirst ? (boardRevealed ? "done" : "outline") : undefined}>
       <PortfolioNav active="home" />
         <main id="main-content" tabIndex={-1} className="home-hero">
-          <div className="home-soundboard-reveal t-panel-slide" data-open={shown} data-finished={boardRevealed}>
+          <div ref={boardRef} className="home-soundboard-reveal t-panel-slide" data-open={shown} data-finished={boardRevealed}>
             <div className="home-soundboard-blueprint" aria-hidden="true">
               <div className="home-soundboard-blueprint-grid">
                 <span className="home-blueprint-cell home-blueprint-speaker"><i /></span>
@@ -81,7 +95,7 @@ export function HomeExperience() {
               <Soundboard enabled={boardRevealed} />
             </div>
           </div>
-          <div className={`home-hero-copy t-stagger ${shown ? "is-shown" : ""}`}>
+          <div className={`home-hero-copy t-stagger ${(outlineFirst ? boardRevealed : shown) ? "is-shown" : ""}`}>
             <h1 className="t-stagger-line t-stagger-line--1">Trung is a Product Designer at <a href="https://www.ibm.com/" target="_blank" rel="noopener noreferrer">IBM</a></h1>
             <p className="home-last-seen t-stagger-line t-stagger-line--2" data-ready={now != null ? "true" : "false"}>
               {now != null ? (
@@ -95,7 +109,7 @@ export function HomeExperience() {
               <span className="home-social-dot" aria-hidden="true" />
               <a href="https://x.com/trungvo23" target="_blank" rel="noopener noreferrer">X</a>
               <span className="home-social-dot" aria-hidden="true" />
-              <Link href="/email">Email</Link>
+              <a href="mailto:hello@trung.xyz">Email</a>
             </nav>
           </div>
         </main>

@@ -68,6 +68,6 @@
 .soundboard-pad:active .soundboard-key, .soundboard-pad.is-lit .soundboard-key { transform: scale(.98); background: #ededed; box-shadow: 0 1px 1px #0002; }
 .soundboard-key-number, .soundboard-key-name { transition: transform 130ms ease-out; }
 .soundboard-pad:active .soundboard-key-number, .soundboard-pad:active .soundboard-key-name, .soundboard-pad.is-lit .soundboard-key-number, .soundboard-pad.is-lit .soundboard-key-name { transform: scale(.98); }
-@media (max-width: 1199px) { .soundboard-keyboard-guide { display: none; } }
+@media (max-width: 959px) { .soundboard-keyboard-guide { display: none; } }
 
 @media (prefers-reduced-motion: reduce) { .soundboard-pad, .soundboard-key, .soundboard-loop { transition: none; } }

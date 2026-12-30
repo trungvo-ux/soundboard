@@ -189,3 +189,11 @@
 }
 /* The inline IBM link is only ~26px tall; pad its hit area to 44px without moving the text. */
 .home-hero-copy h1 a { display: inline-block; padding-block: 9px; margin-block: -9px; }
+
+/* Outline-first intro (opt-in via outlineFirst). */
+.home-page[data-intro] .home-soundboard-reveal:not([data-open="true"]) .home-blueprint-cell { animation: none; }
+.home-page[data-intro="outline"] .home-soundboard-reveal { translate: 0 var(--intro-shift, 0px); }
+.home-page[data-intro="done"] .home-soundboard-reveal.t-panel-slide { translate: 0 0; transition: translate 550ms cubic-bezier(0.22, 1, 0.36, 1); }
+.home-page[data-intro] .portfolio-nav { transition: opacity 550ms ease; }
+.home-page[data-intro="outline"] .portfolio-nav { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .home-page[data-intro="done"] .home-soundboard-reveal.t-panel-slide { transition: none; } }

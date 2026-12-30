@@ -88,7 +88,7 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
     if (index === 16) {
       const instrumental = beat.current
       if (!instrumental) return
-      if (!guideDismissed.current && window.matchMedia("(min-width: 1200px)").matches) setShowKeyboardTip(true)
+      if (!guideDismissed.current && window.matchMedia("(min-width: 960px)").matches) setShowKeyboardTip(true)
       if (instrumental.paused) {
         if (audio.current?.state === "suspended") void audio.current.resume()
         instrumental.volume = 0.48
@@ -129,6 +129,8 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      // Shortcuts stay quiet while the board is inert (e.g. behind an open menu).
+      if (document.querySelector("[data-soundboard]")?.closest("[inert]")) return
       if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
       // Soundboard buttons keep focus after a click; letter shortcuts should still work there.
       // Space keeps its native button behavior so a focused button activates only once.
@@ -215,7 +217,7 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
               disabled={!ready || !enabled}
               className={`soundboard-pad soundboard-pad-${["green", "blue", "orange", "gray"][Math.floor(index / 4)]} ${lit.includes(index) ? "is-lit" : ""}`}
               aria-label={`${pad.label}, keyboard ${keys[index].toUpperCase()}`}
-              onPointerDown={(event) => { if (event.pointerType === "mouse" && !guideDismissed.current && window.matchMedia("(min-width: 1200px)").matches) setShowKeyboardTip(true); play(index) }}
+              onPointerDown={(event) => { if (event.pointerType === "mouse" && !guideDismissed.current && window.matchMedia("(min-width: 960px)").matches) setShowKeyboardTip(true); play(index) }}
               onPointerUp={(event) => event.currentTarget.blur()}
               onClick={(event) => { if (event.detail === 0) play(index) }}
             >
