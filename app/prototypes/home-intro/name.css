@@ -21,5 +21,8 @@ body:has([data-intro="done"]) .intro-name { animation: name-in 400ms ease-out 65
 @media (max-width: 959px) { .intro-name-side { clip-path: inset(50%); } .intro-name-top { opacity: 1; } }
 /* Short landscape: no room above the board (it was cut off), but there is room beside it. */
 @media (min-width: 640px) and (max-width: 959px) and (orientation: landscape) and (max-height: 520px) { .intro-name-side { clip-path: none; } .intro-name-top { opacity: 0; } }
-@media (max-width: 700px) { .intro-name { font-size: 16px; } }
+/* Phones: bigger, and centred over the board. */
+@media (max-width: 700px) { .intro-name { font-size: 20px; } .intro-name-top { left: anchor(center); translate: -50% 0; text-align: center; } .intro-name span { font-size: 16px; } }
+/* The board gives the name room: 10% smaller, and nudged down clear of the Menu button. */
+@media (max-width: 700px) and (orientation: portrait) { body .home-soundboard-reveal { width: min(90%, calc((100dvh - 250px) * 0.9 / 1.22)); margin-top: 56px; } }
 @media (prefers-reduced-motion: reduce) { body .intro-name { transition: none; animation: none; } }

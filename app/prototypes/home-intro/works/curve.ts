@@ -59,11 +59,12 @@ export function curve(list: HTMLElement) {
   const uniform = { size: at("size"), strength: at("strength") }
 
   let card: HTMLElement | null = null
+  let media: HTMLImageElement | HTMLVideoElement | null = null
   let frame = 0
   let strength = 0, target = 0, idle = 0
 
   // The card as it looks at rest (cover crop, rounded corners, hairline), so the sheet can stand in for it.
-  const bake = (image: HTMLImageElement, width: number, height: number) => {
+  const bake = (image: HTMLImageElement | HTMLVideoElement, width: number, height: number) => {
     const sheet = document.createElement("canvas")
     const ratio = Math.min(window.devicePixelRatio, 2)
     sheet.width = width * ratio
@@ -75,8 +76,9 @@ export function curve(list: HTMLElement) {
     draw.fillStyle = "#f3f4f6"
     draw.fill()
     draw.clip()
-    const cover = Math.max(width / image.naturalWidth, height / image.naturalHeight)
-    const [w, h] = [image.naturalWidth * cover, image.naturalHeight * cover]
+    const [sourceW, sourceH] = "videoWidth" in image ? [image.videoWidth, image.videoHeight] : [image.naturalWidth, image.naturalHeight]
+    const cover = Math.max(width / sourceW, height / sourceH)
+    const [w, h] = [sourceW * cover, sourceH * cover]
     draw.drawImage(image, (width - w) / 2, (height - h) / 2, w, h)
     draw.strokeStyle = "#ececee"
     draw.lineWidth = 2
@@ -101,10 +103,13 @@ export function curve(list: HTMLElement) {
   const tick = () => {
     strength += (target - strength) * 0.11
     if (!target && strength < 0.004) return rest()
+    // A playing card: take the sheet's picture from the current frame each time.
+    const playing = media instanceof HTMLVideoElement && !media.paused
+    if (playing) bake(media!, card!.offsetWidth, card!.offsetHeight)
     gl.uniform1f(uniform.strength, strength)
     gl.drawArrays(gl.TRIANGLES, 0, points.length / 2)
     card!.dataset.curve = ""
-    frame = Math.abs(target - strength) < 0.002 ? 0 : requestAnimationFrame(tick)
+    frame = !playing && Math.abs(target - strength) < 0.002 ? 0 : requestAnimationFrame(tick)
   }
   const wake = () => { frame ||= requestAnimationFrame(tick) }
 
@@ -112,12 +117,14 @@ export function curve(list: HTMLElement) {
     if (event.pointerType === "touch" && event.type !== "pointerdown") return
     clearTimeout(idle)
     const next = (event.target as Element).closest<HTMLElement>(".work-card")
-    if (!next || next.querySelector("video")) return release()
-    const image = next.querySelector("img")
-    if (!image?.complete || !image.naturalWidth) return
+    if (!next) return release()
+    const video = next.querySelector("video")
+    const image = video && video.readyState >= 2 ? video : next.querySelector("img")
+    if (!image || (image instanceof HTMLImageElement && (!image.complete || !image.naturalWidth))) return
     if (next !== card) {
       rest()
       card = next
+      media = image
       bake(image, next.offsetWidth, next.offsetHeight)
       next.append(canvas)
     }

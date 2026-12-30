@@ -1,6 +1,6 @@
 /* Motion tokens from transitions.dev, only the ones used here. */
 :root { --duration-stagger: 40ms; --duration-quick: 150ms; --duration-fast: 250ms; --duration-medium: 350ms; --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1); --ease-in-out: ease-in-out; --distance-micro: 4px; --distance-large: 30px; --blur-medium: 3px; --blur-large: 8px; }
-.work { width: min(100%, 768px); margin-inline: auto; padding: 96px 24px 64px; color: #111; }
+.work { position: relative; width: min(100%, 768px); margin-inline: auto; padding: 96px 24px 64px; color: #111; }
 .work h1 { margin: 0 0 16px; font-size: 16px; font-weight: 500; }
 .work ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .work-card { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border: 0; border-radius: 16px; background: #f3f4f6; cursor: pointer; }
@@ -67,6 +67,10 @@
 
 /* Carousel variant (/works/carousel). */
 .work[data-carousel] { --card: min(85vw, 86dvh); display: flex; width: 100%; min-height: 100dvh; flex-direction: column; justify-content: center; padding: 88px 0 40px; background: #fff; }
+/* Signature, top left, level with the Menu button. */
+.work-logo { position: absolute; top: 20px; left: 20px; display: block; border-radius: 8px; }
+.work-logo img { display: block; width: auto; height: 40px; }
+.work-logo:focus-visible { outline: 2px solid #111; outline-offset: 4px; }
 .work[data-carousel] h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .work[data-carousel] ul { position: relative; display: flex; gap: 20px; overflow-x: auto; padding: 24px calc(50% - var(--card) / 2); scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .work[data-carousel] ul::-webkit-scrollbar { display: none; }
@@ -83,7 +87,7 @@
 .work[data-carousel] .work-card img { border-radius: 16px; transform: none; transition: none; }
 .work-curve { position: absolute; top: -24px; left: -24px; width: calc(100% + 48px); height: calc(100% + 48px); pointer-events: none; }
 .work[data-carousel] .work-card[data-curve] { background: transparent; box-shadow: none; }
-.work[data-carousel] .work-card[data-curve] img { visibility: hidden; }
+.work[data-carousel] .work-card[data-curve] :is(img, video) { visibility: hidden; }
 .work[data-carousel] .work-tags { display: none; }
 .work-caption { display: grid; justify-items: center; gap: 2px; margin: 16px 0 0; font-size: 16px; animation: text-in var(--duration-quick) var(--ease-in-out) both; transition: opacity var(--duration-quick) var(--ease-in-out), filter var(--duration-quick) var(--ease-in-out), translate var(--duration-quick) var(--ease-in-out); }
 .work-caption[data-exit] { animation: none; opacity: 0; filter: blur(var(--blur-large)); translate: 0 calc(-1 * var(--distance-micro)); }

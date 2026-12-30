@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation"
 import "./sandwich.css"
 
 const base = "/prototypes/home-intro"
-const PHONES = "(max-width: 700px), (orientation: landscape) and (max-height: 520px)"
+const PHONES = "(max-width: 700px), (orientation: portrait) and (max-width: 1024px), (orientation: landscape) and (max-height: 520px)" // dropdown menu; keep in step with sandwich.css
 const links = [["Home", base], ["Works", `${base}/works`], ["Playground", `${base}/playground`], ["About", `${base}/about`], ["Inquiries", `${base}/email`]]
 // The dot swings out past the longest label and settles, so it never crosses the pages in between.
 function hop(dot: HTMLElement, menu: HTMLElement, from: { x: number; y: number }, to: { x: number; y: number }) {

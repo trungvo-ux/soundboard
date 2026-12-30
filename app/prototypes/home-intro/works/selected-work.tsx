@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import Image from "next/image"
+import Link from "next/link"
 import { ArrowLeft, ArrowRight, X } from "lucide-react"
 import { curve } from "./curve"
 import { drag } from "./drag"
@@ -169,6 +170,7 @@ export function SelectedWork({ work, carousel = false, playground = false }: { w
   return (
     <main id="main-content" tabIndex={-1} className="work" data-carousel={carousel || undefined} data-grid={playground || undefined}>
       <h1>{playground ? "Playground" : "Selected work"}</h1>
+      {playground ? null : <Link href="/prototypes/home-intro" className="work-logo" aria-label="Trung Vo, home"><Image src="/uploads/trung-logo.svg" alt="" width={293} height={172} /></Link>}
       <ul ref={track}>
         {work.map((entry, index) => (
           <li key={entry.slug}>
