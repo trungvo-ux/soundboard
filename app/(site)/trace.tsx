@@ -1,10 +1,17 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 // Draws the blueprint as strokes, measured from the existing cells so it lines up with the board.
 export function Trace() {
   const night = useRef<HTMLDivElement>(null)
+  const [stage, setStage] = useState<"night" | "drain" | "day" | "gone">("night")
+  // Leave the light strips up long enough for Safari to read them.
+  useEffect(() => {
+    if (stage !== "day") return
+    const timer = window.setTimeout(() => setStage("gone"), 300)
+    return () => window.clearTimeout(timer)
+  }, [stage])
   useEffect(() => {
     const blueprint = document.querySelector<HTMLElement>(".home-soundboard-blueprint")
     if (!blueprint || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
@@ -38,5 +45,16 @@ export function Trace() {
     return () => { observer.disconnect(); svg.remove() }
   }, [])
 
-  return <div ref={night} className="intro-night" aria-hidden="true" />
+  if (stage === "gone") return null
+  const top = stage === "night" ? "dark" : "light"
+  const bottom = stage === "day" ? "light" : "dark"
+  // iPhone browsers tint their bars from the fixed element at each screen edge: its plain background, blending ignored.
+  // They only look again when one is added or removed, so the keys swap in a new strip as the dark drains past.
+  return (
+    <>
+      <div ref={night} className="intro-night" aria-hidden="true" onAnimationStart={() => setStage("drain")} onAnimationEnd={() => setStage("day")} />
+      <div key={`top-${top}`} className="intro-edge" data-edge="top" data-tone={top} aria-hidden="true" />
+      <div key={`bottom-${bottom}`} className="intro-edge" data-edge="bottom" data-tone={bottom} aria-hidden="true" />
+    </>
+  )
 }

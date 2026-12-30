@@ -20,11 +20,19 @@ const INTERACTIVE_SELECTOR = [
   "[data-click-sound]",
 ].join(",")
 
+// Phones, upright or sideways: no click sound, it makes taps feel slow. iPad and desktop keep it.
+const PHONE = "(pointer: coarse) and (max-width: 700px), (pointer: coarse) and (orientation: landscape) and (max-height: 520px)"
+
 export function ClickSound() {
   const audioRef = useRef<HTMLAudioElement>(null)
 
   useEffect(() => {
+    const phone = window.matchMedia(PHONE)
+    // Phones never play the file, so only fetch it ahead elsewhere.
+    if (!phone.matches && audioRef.current) audioRef.current.preload = "auto"
+
     function playClick(event: MouseEvent) {
+      if (phone.matches) return
       if (!(event.target instanceof Element)) return
 
       const interactive = event.target.closest(INTERACTIVE_SELECTOR)
@@ -60,7 +68,7 @@ export function ClickSound() {
     <audio
       ref={audioRef}
       src="/audio/bubble.mp3"
-      preload="auto"
+      preload="none"
       aria-hidden="true"
     />
   )

@@ -2,6 +2,11 @@
    As it drains away the page turns white and the lines turn black, exactly at its edge. */
 .intro-night { position: fixed; inset: 0; z-index: 50; background: #e3e3e1; mix-blend-mode: difference; pointer-events: none; }
 .intro-night[data-run] { animation: intro-drain 700ms cubic-bezier(0.65, 0, 0.35, 1) 1500ms forwards; }
+/* Same colours as the screen behind them, so they don't show. Safari skips strips of 10px or less. */
+.intro-edge { position: fixed; left: 0; right: 0; z-index: 51; height: 12px; background: #1c1c1e; pointer-events: none; }
+.intro-edge[data-edge="top"] { top: 0; }
+.intro-edge[data-edge="bottom"] { bottom: 0; }
+.intro-edge[data-tone="light"] { background: #fff; }
 @keyframes intro-drain { to { transform: translateY(100%); visibility: hidden; } }
 .home-page[data-intro] .home-soundboard-blueprint { border-color: transparent; }
 .home-page[data-intro] .home-soundboard-blueprint :is(.home-soundboard-blueprint-grid, .home-blueprint-cell, i) { border-color: transparent; background: transparent; animation: none; }
@@ -11,7 +16,7 @@
 @keyframes intro-draw { to { stroke-dashoffset: 0; } }
 /* Name and Menu arrive after the board has popped in. Visibility waits too, so Menu can't be pressed before it shows. */
 .sandwich[data-open="false"]:has([data-intro="done"]) .sandwich-button { transition: transform 150ms ease-out, opacity 550ms ease 650ms, background-color 150ms ease-out, visibility 0s 650ms; }
-@media (prefers-reduced-motion: reduce) { .intro-night { display: none; } }
+@media (prefers-reduced-motion: reduce) { .intro-night, .intro-edge { display: none; } }
 /* Coming back to Home: no blueprint, the board just fades in. */
 .intro-home[data-return] .home-soundboard-blueprint { display: none; }
 .intro-home[data-return] .home-soundboard-finished { scale: 1; transition: none; animation: intro-return 400ms ease-out both; }
