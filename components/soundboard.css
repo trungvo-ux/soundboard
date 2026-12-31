@@ -57,9 +57,10 @@
 .soundboard-pad { position: relative; display: grid; place-items: center; padding: 0; overflow: hidden; background: #f9f9f9; color: #000; cursor: pointer; touch-action: manipulation; transform-origin: center; transition: transform 130ms ease-out, background-color 130ms ease-out, box-shadow 130ms ease-out; }
 .soundboard-pad::before { content: ""; position: absolute; top: 50%; left: 50%; width: 85%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(-46.432deg, #ececec 25.699%, #f9f9f9 84.559%); filter: blur(clamp(1.25px, .35cqw, 2px)); transform: translate(-50%, -50%); pointer-events: none; transition: opacity 130ms ease-out; }
 .soundboard-key-halo { position: relative; display: grid; width: 85%; aspect-ratio: 1; place-items: center; border-radius: 50%; }
-.soundboard-key { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(3px, 1cqw, 6px); width: 76.47%; aspect-ratio: 1; border: 1px solid #fff; border-radius: 50%; background: #fafafa; box-shadow: -4px -4px 12px rgb(223 223 223 / 25%), 22px 15px 8px rgb(0 0 0 / 0%), 14px 10px 7px rgb(0 0 0 / 0%), 8px 6px 6px rgb(0 0 0 / 1%), 4px 2px 4px rgb(0 0 0 / 2%), 1px 1px 2px rgb(0 0 0 / 2%); transition: transform 130ms ease-out, box-shadow 130ms ease-out, background-color 130ms ease-out; }
-.soundboard-key-number { font: 400 clamp(22px, 6.75cqw, 38px)/1 "D-DIN", "Arial Narrow", Arial, sans-serif; }
-.soundboard-key-name { color: #2e6b3b; font: 400 clamp(8.379px, 2.17854cqw, 9.2169px)/1 "D-DIN", "Arial Narrow", Arial, sans-serif; text-transform: uppercase; white-space: nowrap; text-align: center; max-width: 100%; }
+.soundboard-key { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(1cqw, 6px); width: 76.47%; aspect-ratio: 1; border: 1px solid #fff; border-radius: 50%; background: #fafafa; box-shadow: -4px -4px 12px rgb(223 223 223 / 25%), 22px 15px 8px rgb(0 0 0 / 0%), 14px 10px 7px rgb(0 0 0 / 0%), 8px 6px 6px rgb(0 0 0 / 1%), 4px 2px 4px rgb(0 0 0 / 2%), 1px 1px 2px rgb(0 0 0 / 2%); transition: transform 130ms ease-out, box-shadow 130ms ease-out, background-color 130ms ease-out; }
+/* Key text scales with the board and has no minimum size, so long labels stay inside the round keys on phones. */
+.soundboard-key-number { font: 400 min(6.75cqw, 38px)/1 "D-DIN", "Arial Narrow", Arial, sans-serif; }
+.soundboard-key-name { color: #2e6b3b; font: 400 min(2.0573cqw, 9.2169px)/1 "D-DIN", "Arial Narrow", Arial, sans-serif; text-transform: uppercase; white-space: nowrap; text-align: center; max-width: 100%; }
 .soundboard-pad-blue .soundboard-key-name { color: #1b5d8c; }
 .soundboard-pad-orange .soundboard-key-name { color: #9d4808; }
 .soundboard-pad-gray .soundboard-key-name { color: #59626c; }
@@ -69,5 +70,11 @@
 .soundboard-key-number, .soundboard-key-name { transition: transform 130ms ease-out; }
 .soundboard-pad:active .soundboard-key-number, .soundboard-pad:active .soundboard-key-name, .soundboard-pad.is-lit .soundboard-key-number, .soundboard-pad.is-lit .soundboard-key-name { transform: scale(.98); }
 @media (max-width: 959px) { .soundboard-keyboard-guide { display: none; } }
+/* Phones: slightly larger round keys, so the labels fit inside with room to spare and stay readable. */
+@media (max-width: 700px), (max-height: 520px) and (max-width: 1000px) {
+  .soundboard-key { width: 84%; }
+  /* The 1.1px allows for the fixed 16px case padding, which takes a bigger share on small boards. */
+  .soundboard-key-name { font-size: calc(2.5cqw - 1.1px); }
+}
 
 @media (prefers-reduced-motion: reduce) { .soundboard-pad, .soundboard-key, .soundboard-loop { transition: none; } }

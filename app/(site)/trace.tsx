@@ -53,8 +53,8 @@ export function Trace() {
   return (
     <>
       <div ref={night} className="intro-night" aria-hidden="true" onAnimationStart={() => setStage("drain")} onAnimationEnd={() => setStage("day")} />
-      <div key={`top-${top}`} className="intro-edge" data-edge="top" data-tone={top} aria-hidden="true" />
-      <div key={`bottom-${bottom}`} className="intro-edge" data-edge="bottom" data-tone={bottom} aria-hidden="true" />
+      <div key={`top-${top}`} className="edge-strip" data-edge="top" data-tone={top} aria-hidden="true" />
+      <div key={`bottom-${bottom}`} className="edge-strip" data-edge="bottom" data-tone={bottom} aria-hidden="true" />
     </>
   )
 }

@@ -44,7 +44,7 @@
   .sandwich-page .soundboard-pad:enabled:hover .soundboard-key-halo, .sandwich-page .soundboard-loop:enabled:hover .soundboard-loop-cap { scale: 1.04; filter: brightness(1.03); }
 }
 @media (prefers-reduced-motion: reduce) { .sandwich-menu > a, .sandwich-page .soundboard-key-halo, .sandwich-page .soundboard-loop-cap { transition: none !important; } }
-/* Phones: the white card closes down and away, leaving a full-screen menu. */
+/* Phones: the menu drops down over the page, edge to edge. */
 @media (max-width: 700px), (orientation: portrait) and (max-width: 1024px), (orientation: landscape) and (max-height: 520px) {
   /* Icon only, a 52px circle like the case study controls. */
   .sandwich-button { width: 52px; padding: 0; }
@@ -107,3 +107,14 @@
 /* A page that is not ready. */
 .sandwich-menu > a[aria-disabled="true"], .sandwich-menu > a[aria-disabled="true"]:hover { color: #636366; cursor: default; translate: none; }
 .sandwich-badge { margin-left: 10px; padding: 4px 8px; border-radius: 999px; background: #3a3a3c; color: #d1d1d6; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; }
+
+/* Strips that tell iPhone browsers how to tint their bars (edge-strips.tsx, trace.tsx). Same colours as the screen
+   behind them, so they don't show. Safari skips strips of 10px or less. */
+.edge-strip { position: fixed; left: 0; right: 0; z-index: 51; height: 12px; background: #1c1c1e; pointer-events: none; }
+.edge-strip[data-edge="top"] { top: 0; }
+.edge-strip[data-edge="bottom"] { bottom: 0; }
+.edge-strip[data-tone="light"] { background: #fff; }
+/* Browsers that tint their bars from the page's own background instead. The shell covers it, so it never shows. */
+@media (max-width: 700px), (orientation: portrait) and (max-width: 1024px), (orientation: landscape) and (max-height: 520px) {
+  body:has(.sandwich[data-open="true"]) { background: #1c1c1e; }
+}
