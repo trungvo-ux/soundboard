@@ -55,7 +55,8 @@
 .case[open] .case-content > :nth-child(2) { animation-delay: calc(400ms + var(--duration-stagger)); }
 .case[open] .case-content > :nth-child(n + 3) { animation-delay: calc(400ms + 2 * var(--duration-stagger)); }
 /* Paging slides the new study in from the side of the arrow that was pressed. */
-.case[data-paged] .case-content > :nth-child(n), .case[data-paged] .case[data-paged="next"] { --from: var(--distance-large); }
+.case[data-paged] .case-content > :nth-child(n), .case[data-paged] .case-title { animation: from-side var(--duration-medium) var(--ease-smooth-out) backwards; }
+.case[data-paged="next"] { --from: var(--distance-large); }
 .case[data-paged="prev"] { --from: calc(-1 * var(--distance-large)); }
 @keyframes from-side { from { opacity: 0; filter: blur(var(--blur-medium)); translate: var(--from) 0; } }
 .case[data-closing] > :not(.case-cover) { opacity: 0; transition: opacity var(--duration-quick) var(--ease-smooth-out); }
@@ -140,6 +141,7 @@
 .work[data-grid] h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .work[data-grid] ul { height: calc(100dvh - 24px); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1vw, 12px); }
 .work[data-grid] li { min-height: 0; }
+.work[data-grid] li > div { height: 100%; }
 .work[data-grid] .work-card { height: 100%; aspect-ratio: auto; }
 .work-empty { border-radius: 16px; background: #f3f4f6; }
 .work[data-grid] .work-tags { display: none; }
