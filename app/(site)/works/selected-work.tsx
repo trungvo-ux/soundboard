@@ -194,21 +194,34 @@ export function SelectedWork({ work, carousel = false, playground = false }: { w
     })
   }
 
+  const again = useRef(false)
   // Follow the address: Back closes, Forward reopens, and a shared link opens its case study.
   const follow = useEffectEvent((arriving: boolean) => {
     const slug = new URLSearchParams(window.location.search).get("case")
     const index = work.findIndex((entry) => entry.slug === slug)
+    again.current = false
     if (index < 0) return close(true)
-    if (dialog.current!.open) return
+    if (dialog.current!.open) {
+      again.current = dialog.current!.dataset.closing !== undefined // Forward pressed mid-close: reopen once it lands
+      return
+    }
     if (carousel) center(index, "instant")
     show(index, !arriving)
   })
   useEffect(() => {
-    follow(true)
+    const frame = requestAnimationFrame(() => follow(true))
     const pop = () => follow(false)
     window.addEventListener("popstate", pop)
-    return () => window.removeEventListener("popstate", pop)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("popstate", pop)
+    }
   }, [])
+  useEffect(() => {
+    if (picked !== null) return
+    const frame = requestAnimationFrame(() => { if (again.current) follow(false) })
+    return () => cancelAnimationFrame(frame)
+  }, [picked])
 
   return (
     <main id="main-content" tabIndex={-1} className="work" data-carousel={carousel || undefined} data-grid={playground || undefined}>

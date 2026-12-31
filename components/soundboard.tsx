@@ -32,7 +32,7 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
   const beat = useRef<HTMLAudioElement | null>(null)
   const guideDismissed = useRef(false)
   const timers = useRef(new Map<number, number>())
-  const waiting = useRef(new Set<number>()) // pads touched before sound was allowed
+  const waiting = useRef(new Set<number>()) // touched, but only allowed to sound on release
   const [lit, setLit] = useState<number[]>([])
   const [showKeyboardTip, setShowKeyboardTip] = useState(false)
   const [lastSound, setLastSound] = useState("LOADING AUDIO")
@@ -139,6 +139,7 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
     waiting.current.add(index)
     flash(index)
   }
+  // Called by touchend and by the click after it; a stylus may only send the click. Whichever comes first plays.
   const lift = (index: number) => { if (waiting.current.delete(index)) play(index) }
 
   useEffect(() => {
@@ -221,7 +222,7 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
             </div>
             <input className="soundboard-tape-scrubber" type="range" min="0" max={tapeDuration} step="0.1" value={tapeTime} onChange={(event) => seek(Number(event.target.value))} aria-label="Scrub instrumental" aria-valuetext={timecode} />
           </div>
-          <button type="button" role="switch" className="soundboard-loop" disabled={!ready || !enabled} aria-label="Music, keyboard Space" aria-checked={looping} onPointerDown={(event) => { if (event.pointerType === "mouse") play(16) }} onTouchEnd={() => play(16)} onPointerUp={(event) => event.currentTarget.blur()} onClick={(event) => { if (event.detail === 0) play(16) }}>
+          <button type="button" role="switch" className="soundboard-loop" disabled={!ready || !enabled} aria-label="Music, keyboard Space" aria-checked={looping} onPointerDown={(event) => { if (event.pointerType === "mouse") play(16); else waiting.current.add(16) }} onTouchEnd={() => lift(16)} onPointerUp={(event) => event.currentTarget.blur()} onPointerCancel={() => waiting.current.delete(16)} onClick={(event) => { if (event.detail === 0) play(16); else lift(16) }}>
             <span className="soundboard-loop-cap" aria-hidden="true"><span className="soundboard-loop-led" /></span>
           </button>
           {pads.map((pad, index) => (
@@ -235,7 +236,7 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
               onPointerUp={(event) => event.currentTarget.blur()}
               onPointerCancel={() => waiting.current.delete(index)}
               onTouchEnd={() => lift(index)}
-              onClick={(event) => { if (event.detail === 0) play(index) }}
+              onClick={(event) => { if (event.detail === 0) play(index); else lift(index) }}
             >
               <span className="soundboard-key-halo"><span className="soundboard-key"><span className="soundboard-key-number">{keys[index].toUpperCase()}</span><span className="soundboard-key-name">{pad.label}</span></span></span>
             </button>
