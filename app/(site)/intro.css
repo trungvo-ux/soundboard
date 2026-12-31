@@ -17,3 +17,14 @@
 .intro-home[data-return] .home-soundboard-finished { scale: 1; transition: none; animation: intro-return 400ms ease-out both; }
 @keyframes intro-return { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .intro-home[data-return] .home-soundboard-finished { animation: none; } }
+/* If the script is slow or never arrives, clear the dark and show the page anyway. Home sets data-live once it is running. */
+.intro-home:not([data-live]) .intro-night { animation: intro-clear 700ms cubic-bezier(0.65, 0, 0.35, 1) 4000ms forwards; }
+.intro-home:not([data-live]) :is(.edge-strip, [data-intro="outline"] .home-soundboard-blueprint) { animation: intro-hide 1ms 4000ms forwards; }
+.intro-home:not([data-live]) [data-intro="outline"] :is(.home-soundboard-reveal, .home-soundboard-finished), .sandwich:has(.intro-home:not([data-live]) [data-intro="outline"]) .sandwich-button { animation: intro-show 1ms 4000ms forwards; }
+.intro-home:not([data-live]) .intro-name { animation: intro-name-show 1ms 4000ms forwards; }
+@keyframes intro-clear { to { transform: translateY(100%); visibility: hidden; } }
+@keyframes intro-hide { to { visibility: hidden; } }
+@keyframes intro-show { to { opacity: 1; scale: 1; visibility: visible; } }
+@keyframes intro-name-show { to { visibility: visible; } }
+/* The script arrived after that: the board is already on screen, so it stays put. */
+.intro-home[data-late] :is(.home-soundboard-reveal, .home-soundboard-finished) { opacity: 1; scale: 1; transition: none; animation: none; }

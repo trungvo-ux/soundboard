@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import Image from "next/image"
 import { ArrowLeft, ArrowRight, X } from "lucide-react"
@@ -70,7 +70,8 @@ export function SelectedWork({ work, carousel = false, playground = false }: { w
         const offset = (card.offsetLeft + card.offsetWidth / 2 - list.scrollLeft - list.clientWidth / 2) / list.clientWidth
         if (Math.abs(offset) < best) { best = Math.abs(offset); nearest = index }
         const d = Math.max(-1, Math.min(1, offset))
-        card.style.transform = still ? "" : `perspective(1000px) rotateY(${d * -28}deg) scale(${1 - Math.abs(d) * 0.18})`
+        // On the wrapper, not the li: scroll snapping would centre the turned, shrunken shape instead of the card.
+        ;(card.firstElementChild as HTMLElement).style.transform = still ? "" : `perspective(1000px) rotateY(${d * -28}deg) scale(${1 - Math.abs(d) * 0.18})`
       })
       setActive(nearest)
     }
@@ -124,14 +125,27 @@ export function SelectedWork({ work, carousel = false, playground = false }: { w
   const [picked, setPicked] = useState<number | null>(null)
   const item = picked === null ? null : work[picked]
 
-  const open = (index: number) => {
+  // Each case study has its own address, so Back closes it and it can be shared.
+  const address = (index: number | null) => {
+    const url = new URL(window.location.href)
+    if (index === null) url.searchParams.delete("case")
+    else url.searchParams.set("case", work[index].slug)
+    return url
+  }
+
+  const show = (index: number, grow = true) => {
     flushSync(() => setPicked(index))
     const panel = dialog.current!
     delete panel.dataset.paged
     panel.showModal()
     panel.scrollTop = 0
     const card = cards.current[index]
-    if (card && !still()) void morph(panel, card, { duration: 400, fill: "both" }).then((done) => done())
+    if (grow && card && !still()) void morph(panel, card, { duration: 400, fill: "both" }).then((done) => done())
+  }
+
+  const open = (index: number) => {
+    window.history.pushState({ caseOpened: true }, "", address(index)) // marks that Back leads to the carousel
+    show(index)
   }
 
   // Previous/next from inside the case study; the carousel follows so close shrinks into the right card.
@@ -141,6 +155,8 @@ export function SelectedWork({ work, carousel = false, playground = false }: { w
     const forward = index > picked!
     const swap = () => {
       delete panel.dataset.leaving
+      if (panel.dataset.closing !== undefined || !panel.open) return // closed before the new page came in
+      window.history.replaceState(window.history.state, "", address(index))
       panel.dataset.paged = forward ? "next" : "prev"
       flushSync(() => setPicked(index))
       panel.scrollTop = 0
@@ -150,21 +166,62 @@ export function SelectedWork({ work, carousel = false, playground = false }: { w
     if (still()) return swap()
     // The old page leaves the opposite way before the new one comes in.
     panel.dataset.leaving = ""
-    panel.querySelector(".case-content")!.animate({ opacity: 0, filter: "blur(3px)", translate: `${forward ? -30 : 30}px 0` }, { duration: 150, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }).finished.then(swap, swap)
+    const exits = Array.from(panel.querySelectorAll(".case-content, .case-title"), (part) =>
+      part.animate({ opacity: 0, filter: "blur(3px)", translate: `${forward ? -30 : 30}px 0` }, { duration: 150, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }))
+    exits[0].finished.then(swap, swap)
   }
 
-  const close = () => {
+  // `back`: the address already changed, because the visitor pressed Back.
+  const close = (back = false) => {
     const panel = dialog.current!
-    if (panel.dataset.closing !== undefined) return
+    if (!panel.open || panel.dataset.closing !== undefined) return
+    if (!back) {
+      if (window.history.state?.caseOpened) window.history.back()
+      else window.history.replaceState(null, "", address(null)) // arrived by link: no carousel to go back to
+    }
+    if (carousel && picked !== null) center(picked, "instant") // an address opened mid-entrance can leave it on another card
     const card = picked === null ? null : cards.current[picked]
-    if (!card || still()) return panel.close()
+    const finish = () => {
+      panel.close()
+      setPicked(null) // the next visit starts fresh
+    }
+    if (!card || still()) return finish()
     panel.dataset.closing = ""
     void morph(panel, card, { duration: 400, delay: 150, direction: "reverse", fill: "both" }).then((done) => {
-      panel.close()
+      finish()
       done()
       delete panel.dataset.closing
     })
   }
+
+  const again = useRef(false)
+  // Follow the address: Back closes, Forward reopens, and a shared link opens its case study.
+  const follow = useEffectEvent((arriving: boolean) => {
+    const slug = new URLSearchParams(window.location.search).get("case")
+    const index = work.findIndex((entry) => entry.slug === slug)
+    again.current = false
+    if (index < 0) return close(true)
+    if (dialog.current!.open) {
+      again.current = dialog.current!.dataset.closing !== undefined // Forward pressed mid-close: reopen once it lands
+      return
+    }
+    if (carousel) center(index, "instant")
+    show(index, !arriving)
+  })
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => follow(true))
+    const pop = () => follow(false)
+    window.addEventListener("popstate", pop)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("popstate", pop)
+    }
+  }, [])
+  useEffect(() => {
+    if (picked !== null) return
+    const frame = requestAnimationFrame(() => { if (again.current) follow(false) })
+    return () => cancelAnimationFrame(frame)
+  }, [picked])
 
   return (
     <main id="main-content" tabIndex={-1} className="work" data-carousel={carousel || undefined} data-grid={playground || undefined}>
@@ -172,11 +229,13 @@ export function SelectedWork({ work, carousel = false, playground = false }: { w
       <ul ref={track}>
         {work.map((entry, index) => (
           <li key={entry.slug}>
-            <button ref={(node) => { cards.current[index] = node }} type="button" className="work-card" aria-label={playground ? `Open ${entry.name}` : `Open ${entry.name} case study`} onClick={() => (carousel && index !== active ? center(index) : open(index))}>
-              <Image src={CARD_VIDEOS[entry.cover]?.still ?? entry.cover} alt="" fill sizes="(max-width: 760px) 100vw, 90vh" loading={carousel ? "eager" : "lazy"} />
-              {CARD_VIDEOS[entry.cover] ? <video src={CARD_VIDEOS[entry.cover].video} muted loop playsInline ref={(video) => { if (video && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) void video.play().catch(() => {}) }} /> : null}
-              <span className="work-tags">{entry.tags.map((tag) => <span key={tag}>{tag}</span>)}</span>
-            </button>
+            <div>
+              <button ref={(node) => { cards.current[index] = node }} type="button" className="work-card" aria-label={playground ? `Open ${entry.name}` : `Open ${entry.name} case study`} onClick={() => (carousel && index !== active ? center(index) : open(index))}>
+                <Image src={CARD_VIDEOS[entry.cover]?.still ?? entry.cover} alt="" fill sizes="(max-width: 760px) 100vw, 90vh" loading={carousel ? "eager" : "lazy"} />
+                {CARD_VIDEOS[entry.cover] ? <video src={CARD_VIDEOS[entry.cover].video} muted loop playsInline ref={(video) => { if (video && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) void video.play().catch(() => {}) }} /> : null}
+                <span className="work-tags">{entry.tags.map((tag) => <span key={tag}>{tag}</span>)}</span>
+              </button>
+            </div>
           </li>
         ))}
         {/* The rest of the 3x3, waiting for more experiments. */}
@@ -192,7 +251,7 @@ export function SelectedWork({ work, carousel = false, playground = false }: { w
       <dialog ref={dialog} className="case" aria-label={item ? `${item.name} case study` : "Case study"} onCancel={(event) => { event.preventDefault(); close() }}>
         {item ? (
           <>
-            <button type="button" className="case-close" aria-label="Close case study" onClick={close}><X size={18} aria-hidden="true" /></button>
+            <button type="button" className="case-close" aria-label="Close case study" onClick={() => close()}><X size={18} aria-hidden="true" /></button>
             <header className="case-title" key={`title-${item.slug}`}>
               <h2>{item.name}</h2>
             </header>

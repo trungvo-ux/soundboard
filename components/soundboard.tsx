@@ -32,6 +32,7 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
   const beat = useRef<HTMLAudioElement | null>(null)
   const guideDismissed = useRef(false)
   const timers = useRef(new Map<number, number>())
+  const waiting = useRef(new Set<number>()) // touched, but only allowed to sound on release
   const [lit, setLit] = useState<number[]>([])
   const [showKeyboardTip, setShowKeyboardTip] = useState(false)
   const [lastSound, setLastSound] = useState("LOADING AUDIO")
@@ -83,6 +84,16 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
     }
   }, [])
 
+  const flash = useCallback((index: number) => {
+    setLit((current) => [...new Set([...current, index])])
+    const previous = timers.current.get(index)
+    if (previous) window.clearTimeout(previous)
+    timers.current.set(index, window.setTimeout(() => {
+      setLit((current) => current.filter((item) => item !== index))
+      timers.current.delete(index)
+    }, 280))
+  }, [])
+
   const play = useCallback((index: number) => {
     if (!enabled) return
     if (index === 16) {
@@ -90,7 +101,7 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
       if (!instrumental) return
       if (!guideDismissed.current && window.matchMedia("(min-width: 960px)").matches) setShowKeyboardTip(true)
       if (instrumental.paused) {
-        if (audio.current?.state === "suspended") void audio.current.resume()
+        if (audio.current && audio.current.state !== "running") void audio.current.resume()
         instrumental.volume = 0.48
         void instrumental.play().then(() => { setLooping(true); setLastSound("INSTRUMENTAL") }).catch(() => setLastSound("AUDIO UNAVAILABLE"))
       } else {
@@ -106,7 +117,7 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
     const pad = pads[index]
     const buffer = samples.current[index]
     if (!context || !meter || !buffer) return
-    if (context.state === "suspended") void context.resume()
+    if (context.state !== "running") void context.resume() // iOS also has "interrupted", after a call
     const now = context.currentTime
     const source = context.createBufferSource()
     const gain = context.createGain()
@@ -117,15 +128,19 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
     gain.gain.setValueAtTime(0.85, now + Math.max(0.006, buffer.duration - 0.025))
     gain.gain.linearRampToValueAtTime(0, now + buffer.duration)
     source.start(now)
-    setLit((current) => [...new Set([...current, index])])
-    const previous = timers.current.get(index)
-    if (previous) window.clearTimeout(previous)
-    timers.current.set(index, window.setTimeout(() => {
-      setLit((current) => current.filter((item) => item !== index))
-      timers.current.delete(index)
-    }, 280))
+    flash(index)
     setLastSound(pad.label)
-  }, [enabled])
+  }, [enabled, flash])
+
+  // Browsers only allow sound once a finger lifts, not when it lands. So the first touch lights the pad and
+  // plays on release; after that the audio is running and pads play the moment they are touched.
+  const press = (event: React.PointerEvent, index: number) => {
+    if (event.pointerType === "mouse" || audio.current?.state === "running") return play(index)
+    waiting.current.add(index)
+    flash(index)
+  }
+  // Called by touchend and by the click after it; a stylus may only send the click. Whichever comes first plays.
+  const lift = (index: number) => { if (waiting.current.delete(index)) play(index) }
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -207,7 +222,7 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
             </div>
             <input className="soundboard-tape-scrubber" type="range" min="0" max={tapeDuration} step="0.1" value={tapeTime} onChange={(event) => seek(Number(event.target.value))} aria-label="Scrub instrumental" aria-valuetext={timecode} />
           </div>
-          <button type="button" role="switch" className="soundboard-loop" disabled={!ready || !enabled} aria-label="Music, keyboard Space" aria-checked={looping} onPointerDown={() => play(16)} onPointerUp={(event) => event.currentTarget.blur()} onClick={(event) => { if (event.detail === 0) play(16) }}>
+          <button type="button" role="switch" className="soundboard-loop" disabled={!ready || !enabled} aria-label="Music, keyboard Space" aria-checked={looping} onPointerDown={(event) => { if (event.pointerType === "mouse") play(16); else waiting.current.add(16) }} onTouchEnd={() => lift(16)} onPointerUp={(event) => event.currentTarget.blur()} onPointerCancel={() => waiting.current.delete(16)} onClick={(event) => { if (event.detail === 0) play(16); else lift(16) }}>
             <span className="soundboard-loop-cap" aria-hidden="true"><span className="soundboard-loop-led" /></span>
           </button>
           {pads.map((pad, index) => (
@@ -217,9 +232,11 @@ export function Soundboard({ enabled = true }: { enabled?: boolean }) {
               disabled={!ready || !enabled}
               className={`soundboard-pad soundboard-pad-${["green", "blue", "orange", "gray"][Math.floor(index / 4)]} ${lit.includes(index) ? "is-lit" : ""}`}
               aria-label={`${pad.label}, keyboard ${keys[index].toUpperCase()}`}
-              onPointerDown={(event) => { if (event.pointerType === "mouse" && !guideDismissed.current && window.matchMedia("(min-width: 960px)").matches) setShowKeyboardTip(true); play(index) }}
+              onPointerDown={(event) => { if (event.pointerType === "mouse" && !guideDismissed.current && window.matchMedia("(min-width: 960px)").matches) setShowKeyboardTip(true); press(event, index) }}
               onPointerUp={(event) => event.currentTarget.blur()}
-              onClick={(event) => { if (event.detail === 0) play(index) }}
+              onPointerCancel={() => waiting.current.delete(index)}
+              onTouchEnd={() => lift(index)}
+              onClick={(event) => { if (event.detail === 0) play(index); else lift(index) }}
             >
               <span className="soundboard-key-halo"><span className="soundboard-key"><span className="soundboard-key-number">{keys[index].toUpperCase()}</span><span className="soundboard-key-name">{pad.label}</span></span></span>
             </button>
