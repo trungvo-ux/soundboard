@@ -67,7 +67,7 @@ export function Trace() {
     draw()
     blueprint.append(svg)
     page.prepend(graph)
-    const silence = playIntroSound()
+    const silence = playIntroSound(page)
     night.current?.setAttribute("data-run", "") // drain starts on the same clock as the trace
     const observer = new ResizeObserver(draw)
     observer.observe(blueprint)
