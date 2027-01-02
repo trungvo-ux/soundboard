@@ -21,7 +21,7 @@ const INTERACTIVE_SELECTOR = [
 ].join(",")
 
 // Phones, upright or sideways: no click sound, it makes taps feel slow. iPad and desktop keep it.
-export const PHONE = "(pointer: coarse) and (max-width: 700px), (pointer: coarse) and (orientation: landscape) and (max-height: 520px)"
+const PHONE = "(pointer: coarse) and (max-width: 700px), (pointer: coarse) and (orientation: landscape) and (max-height: 520px)"
 
 export function ClickSound() {
   const audioRef = useRef<HTMLAudioElement>(null)

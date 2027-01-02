@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { playIntroSound } from "./intro-sound"
 
 // Draws the blueprint as strokes, measured from the existing cells so it lines up with the board.
 export function Trace() {
@@ -67,12 +66,11 @@ export function Trace() {
     draw()
     blueprint.append(svg)
     page.prepend(graph)
-    const silence = playIntroSound(page)
     night.current?.setAttribute("data-run", "") // drain starts on the same clock as the trace
     const observer = new ResizeObserver(draw)
     observer.observe(blueprint)
     observer.observe(page)
-    return () => { observer.disconnect(); svg.remove(); graph.remove(); silence() }
+    return () => { observer.disconnect(); svg.remove(); graph.remove() }
   }, [])
 
   if (stage === "gone") return null
