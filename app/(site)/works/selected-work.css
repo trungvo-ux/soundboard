@@ -106,7 +106,7 @@
 }
 @keyframes band-in { from { opacity: 0; } }
 @keyframes blur-in { from { opacity: 0; filter: blur(8px); translate: 0 8px; } }
-@media (max-width: 760px) { .work[data-carousel] ul { gap: 0; } }
+@media (max-width: 760px) { .work[data-carousel] ul { gap: 0; } .work-caption, .work-caption span { font-size: 20px; } }
 /* Phone: the pictures take the width, a little taller so the story fits. */
 @media (max-width: 760px) {
   .case-content { width: 100%; padding-inline: 16px; background: #fff; } /* a real white in the gaps, or the inverting title has nothing to invert */
