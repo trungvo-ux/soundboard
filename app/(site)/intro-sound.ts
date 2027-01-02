@@ -79,14 +79,17 @@ export function playIntroSound() {
   }
   const unlock = () => { if (context.state === "suspended") void context.resume().catch(() => undefined) }
   const events = ["pointerdown", "pointerup", "keydown"]
+  const hide = () => { if (document.hidden) stop() } // switched tab partway: no sound from the background
   const stop = () => {
     window.clearTimeout(timer)
     context.removeEventListener("statechange", begin)
+    document.removeEventListener("visibilitychange", hide)
     events.forEach((name) => window.removeEventListener(name, unlock))
     if (context.state !== "closed") void context.close()
   }
   const timer = window.setTimeout(stop, END)
   context.addEventListener("statechange", begin)
+  document.addEventListener("visibilitychange", hide)
   events.forEach((name) => window.addEventListener(name, unlock))
   begin()
   return stop
