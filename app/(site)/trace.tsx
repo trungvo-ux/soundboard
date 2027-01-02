@@ -25,9 +25,35 @@ export function Trace() {
       Object.entries({ x, y, width, height, rx, pathLength: 1 }).forEach(([k, v]) => shape.setAttribute(k, String(v)))
       ;(shape as SVGRectElement).style.animationDelay = `${delay}ms`
     }
+    // Graph paper behind the board, spaced so its heavy lines run through the gaps between the keys.
+    const page = blueprint.closest<HTMLElement>(".home-page")!
+    const graph = document.createElementNS(ns, "svg")
+    graph.setAttribute("class", "intro-graph")
+    graph.setAttribute("aria-hidden", "true")
+    const [minor, major] = ["minor", "major"].map((weight) => {
+      const path = graph.appendChild(document.createElementNS(ns, "path"))
+      path.dataset.weight = weight
+      return path
+    })
+    const scale = Number(getComputedStyle(blueprint).scale) || 1
+    const rule = (grid: HTMLElement) => {
+      const pads = grid.querySelectorAll<HTMLElement>(".home-blueprint-pad")
+      const stepX = ((pads[1].offsetLeft - pads[0].offsetLeft) * scale) / 4
+      const stepY = ((pads[4].offsetTop - pads[0].offsetTop) * scale) / 4
+      if (stepX <= 0 || stepY <= 0) return
+      // The board draws in the middle of the screen: between two columns, but halfway down a row.
+      const x = page.offsetWidth / 2
+      const y = window.innerHeight / 2
+      const lines = { minor: "", major: "" }
+      for (let i = -Math.ceil(x / stepX); i * stepX <= x; i++) lines[i % 4 ? "minor" : "major"] += `M${x + i * stepX} 0V${page.offsetHeight}`
+      for (let i = -Math.ceil(y / stepY); y + i * stepY <= page.offsetHeight; i++) lines[(i + 2) % 4 ? "minor" : "major"] += `M0 ${y + i * stepY}H${page.offsetWidth}`
+      minor.setAttribute("d", lines.minor)
+      major.setAttribute("d", lines.major)
+    }
     const draw = () => {
       count = 0
       const grid = blueprint.firstElementChild as HTMLElement
+      rule(grid)
       rect(0.5, 0.5, blueprint.offsetWidth - 1, blueprint.offsetHeight - 1, 14, 0)
       rect(grid.offsetLeft, grid.offsetTop, grid.offsetWidth, grid.offsetHeight, 5, 80)
       grid.querySelectorAll<HTMLElement>(":scope > span").forEach((cell, index) => {
@@ -39,10 +65,12 @@ export function Trace() {
     }
     draw()
     blueprint.append(svg)
+    page.prepend(graph)
     night.current?.setAttribute("data-run", "") // drain starts on the same clock as the trace
     const observer = new ResizeObserver(draw)
     observer.observe(blueprint)
-    return () => { observer.disconnect(); svg.remove() }
+    observer.observe(page)
+    return () => { observer.disconnect(); svg.remove(); graph.remove() }
   }, [])
 
   if (stage === "gone") return null
