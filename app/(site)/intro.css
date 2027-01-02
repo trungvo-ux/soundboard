@@ -11,11 +11,13 @@
 @keyframes intro-draw { to { stroke-dashoffset: 0; } }
 /* Graph paper. Hard edges only (crisp lines, a clip instead of a fade): through the difference blend, soft greys turn darker than the page. */
 .home-page[data-intro] .home-soundboard-blueprint { background: transparent; }
-.intro-graph { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 1; shape-rendering: crispEdges; pointer-events: none; animation: intro-graph 1100ms cubic-bezier(0.45, 0, 0.2, 1) both; transition: opacity 550ms ease-in-out, visibility 0s 550ms; }
+.intro-graph { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 1; shape-rendering: crispEdges; pointer-events: none; animation: intro-graph 1100ms cubic-bezier(0.45, 0, 0.2, 1) both, intro-graph-drain 700ms cubic-bezier(0.65, 0, 0.35, 1) 1500ms forwards; }
 .intro-graph [data-weight="minor"] { stroke: #bcbcbc; }
 .intro-graph [data-weight="major"] { stroke: #a4a4a4; }
 @keyframes intro-graph { from { clip-path: circle(0 at 50% 50dvh); } to { clip-path: circle(72vmax at 50% 50dvh); } }
-.home-page[data-intro="done"] .intro-graph { opacity: 0; visibility: hidden; }
+/* Wiped by the dark as it drains (same timing as .intro-night), so the page is clear before the board arrives. */
+@keyframes intro-graph-drain { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100dvh 0 0 0); visibility: hidden; } }
+.home-page[data-intro="done"] .intro-graph { display: none; }
 /* Name and Menu arrive after the board has popped in. Visibility waits too, so Menu can't be pressed before it shows. */
 .sandwich[data-open="false"]:has([data-intro="done"]) .sandwich-button { transition: transform 150ms ease-out, opacity 550ms ease 650ms, background-color 150ms ease-out, visibility 0s 650ms; }
 @media (prefers-reduced-motion: reduce) { .intro-night, .intro-home .edge-strip { display: none; } }
